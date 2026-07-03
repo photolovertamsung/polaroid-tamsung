@@ -2785,6 +2785,11 @@ function resetOrder(){
 renderID();renderSTD();renderCustom();renderExtra();renderMini();renderDiecut();renderSset();renderGift();recalc();
 loadHolidaysFromSheet();
 loadFullDatesFromSheet();
+// ดึงข้อมูลคิว/วันหยุดใหม่เงียบๆ เบื้องหลังทุก 30 นาที กันข้อมูลค้างเก่าถ้าลูกค้าเปิดหน้าทิ้งไว้นาน
+setInterval(function(){
+  loadHolidaysFromSheet();
+  loadFullDatesFromSheet();
+},30*60*1000);
 </script>
 
 <!-- Social Footer -->
