@@ -223,20 +223,6 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
     <div style="font-size:12px;color:#666;font-weight:600;text-align:center;margin-bottom:10px;">(สำหรับลูกค้าที่อยากเช็ควันจัดส่งก่อนสั่งค่ะ)</div>
     <div style="font-size:11px;color:#888;text-align:center;margin-bottom:10px;">⏰ Cut-off 20:00 น. • 🏠 เสาร์-อาทิตย์ร้านหยุด</div>
 
-    <div style="margin-bottom:10px;">
-      <div style="font-size:11px;font-weight:700;color:#666;margin-bottom:4px;">เลือกวันที่โอนเงิน / สั่งซื้อ</div>
-      <input type="date" id="cd-date" onchange="calcDelivery()" style="width:100%;font-size:13px;padding:8px 10px;border-radius:8px;border:1.5px solid #ddd;background:#fff;color:#1a1a1a;" />
-    </div>
-
-    <div style="display:flex;gap:6px;margin-bottom:10px;">
-      <label style="flex:1;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;border:1.5px solid #ddd;cursor:pointer;background:#fff;font-size:12px;font-weight:600;color:#333;" id="cd-before-lbl">
-        <input type="radio" name="cd-time" value="before" onchange="calcDelivery()" style="accent-color:#333;width:14px;height:14px;" checked> ก่อน 20:00 น.
-      </label>
-      <label style="flex:1;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px;border:1.5px solid #ddd;cursor:pointer;background:#fff;font-size:12px;font-weight:600;color:#333;" id="cd-after-lbl">
-        <input type="radio" name="cd-time" value="after" onchange="calcDelivery()" style="accent-color:#333;width:14px;height:14px;"> หลัง 20:00 น.
-      </label>
-    </div>
-
     <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
       <label style="display:flex;align-items:flex-start;gap:8px;padding:10px;border-radius:8px;border:1.5px solid #ddd;cursor:pointer;background:#fff;" id="cd-type1-lbl">
         <input type="radio" name="cd-type" value="print" onchange="calcDelivery()" style="accent-color:#333;width:14px;height:14px;margin-top:2px;" checked>
@@ -1006,18 +992,18 @@ var ID_ITEMS=[
 
 var STD_ITEMS=[
   {label:'มินิโฟโต้บูธ (ใส่หลังเคสได้)',base:2,coat:1},
-  {label:'ไอดี 4 ช่อง',base:3,coat:3,proQty:40,proPrice:100},
-  {label:'รูปอัด 2x2 นิ้ว',base:1.5,coat:3.5,twoSide:3,twoSideCoat:5.5,hasFrame:true,proQty:60,proPrice:80},
-  {label:'รูปอัด 2x3 นิ้ว',base:2,coat:3,twoSide:4,twoSideCoat:8,hasFrame:true,proQty:60,proPrice:100},
+  {label:'ไอดี 4 ช่อง',base:3,coat:3},
+  {label:'รูปอัด 2x2 นิ้ว',base:1.5,coat:3.5,twoSide:3,twoSideCoat:5.5,hasFrame:true},
+  {label:'รูปอัด 2x3 นิ้ว',base:2,coat:3,twoSide:4,twoSideCoat:8,hasFrame:true},
   {label:'รูปอัด 2x4 นิ้ว',base:2,coat:5,twoSide:4,twoSideCoat:7},
-  {label:'รูปอัด 2x6 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true,proQty:40,proPrice:100},
-  {label:'รูปอัด 2.5x3.5 นิ้ว (เท่าบัตรประชาชน)',base:2.5,coat:5,hasFrame:true,hasCorner:true,proQty:45,proPrice:100},
+  {label:'รูปอัด 2x6 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true},
+  {label:'รูปอัด 2.5x3.5 นิ้ว (เท่าบัตรประชาชน)',base:2.5,coat:5,hasFrame:true,hasCorner:true},
   {label:'รูปอัด 2.5x5 นิ้ว (เท่าล็อตตารี่)',base:2.5,coat:5},
-  {label:'รูปอัด 3x3 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true,proQty:40,proPrice:100},
-  {label:'รูปอัด 3x4 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true,proQty:40,proPrice:100},
+  {label:'รูปอัด 3x3 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true},
+  {label:'รูปอัด 3x4 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true},
   {label:'รูปอัด 4x4 นิ้ว',base:4,coat:4,hasFrame:true},
-  {label:'รูปอัด 3.5x5 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true,proQty:40,proPrice:100},
-  {label:'รูปอัด 4x6 นิ้ว',base:5,coat:10,twoSide:10,twoSideCoat:15,hasFrame:true,proQty:100,proPrice:450,proPerSheet:4.5},
+  {label:'รูปอัด 3.5x5 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true},
+  {label:'รูปอัด 4x6 นิ้ว',base:5,coat:10,twoSide:10,twoSideCoat:15,hasFrame:true},
   {label:'รูปอัด 5x7 นิ้ว',base:10,coat:20},
   {label:'รูปอัด 6x8 นิ้ว',base:20,coat:35},
   {label:'รูปอัด A5',base:20,coat:35},
@@ -1410,12 +1396,6 @@ function toggleCheckDel(){
     arrow.style.transform='rotate(180deg)';
     btn.style.borderRadius='12px 12px 0 0';
     btn.style.background='#1a1a1a';
-    // set วันนี้ถ้ายังไม่ได้เลือก
-    var dateEl=document.getElementById('cd-date');
-    if(dateEl&&!dateEl.value){
-      var now=new Date();
-      dateEl.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-    }
     calcDelivery();
   }
 }
@@ -1551,32 +1531,22 @@ function switchTab(tab){
   var descEl=document.getElementById('tab-desc');
   if(descEl) descEl.textContent=tabDesc[tab]||'';
   if(tab==='checkdel'){
-    var today=new Date();
-    var yyyy=today.getFullYear();
-    var mm=String(today.getMonth()+1).padStart(2,'0');
-    var dd=String(today.getDate()).padStart(2,'0');
-    var el=document.getElementById('cd-date');
-    if(el&&!el.value) el.value=yyyy+'-'+mm+'-'+dd;
     calcDelivery();
   }
 }
 function calcDelivery(){
-  var dateEl=document.getElementById('cd-date');
   var resultEl=document.getElementById('cd-result');
   var resultDate=document.getElementById('cd-result-date');
-  if(!dateEl||!dateEl.value){if(resultEl)resultEl.style.display='none';return;}
-
-  var parts=dateEl.value.split('-');
-  var base=new Date(+parts[0],+parts[1]-1,+parts[2]);
-  var timeVal=document.querySelector('input[name="cd-time"]:checked');
   var typeVal=document.querySelector('input[name="cd-type"]:checked');
-  var isAfter=timeVal&&timeVal.value==='after';
   var isSlow=typeVal&&typeVal.value==='slow';
 
-  // ถ้าโอนหลัง 20:00 นับวันถัดไป
-  if(isAfter){base.setDate(base.getDate()+1);}
+  // ใช้วันนี้เป็นฐาน + เช็ค cutoff 20:00 น. อัตโนมัติ (เหมือน addDaysNoSunday)
+  var base=new Date();
+  base.setHours(0,0,0,0);
+  var now=new Date();
+  if(now.getHours()>=20){base.setDate(base.getDate()+1);}
 
-  // ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษที่วันเริ่มต้น (เหมือน addDaysNoSunday)
+  // ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษที่วันเริ่มต้น
   while(!isWorkday(base)){base.setDate(base.getDate()+1);}
 
   // วันผลิต
