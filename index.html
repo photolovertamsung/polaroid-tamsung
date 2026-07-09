@@ -1121,7 +1121,7 @@ function miniStkLabel(t){return t==='ออกแบบเอง'?'สตก.ล
 var kdItems=[{coat:'เคลือบใสเงา',qty:0}];
 var dc50Items=[{sizeIdx:3,coat:'เคลือบใสเงา',sheets:0}];
 var dc100Items=[{sizeIdx:0,customCm:'',coat:'เคลือบใสเงา',qty:0}];
-var ssetSets=[{setQty:0,items:[{sizeIdx:0,coat:'เคลือบใสเงา',qty:0}],bagSelected:false,bagChoice:'ซอง PVC ใส',pkg:[false,false],packOption:'แพ็กให้'}];
+var ssetSets=[{setQty:0,items:[{sizeIdx:0,coat:'เคลือบใสเงา',qty:0}],bagSelected:false,bagChoice:'ซอง PVC ใส',pkg:[false,false],packOption:null}];
 var pkgSel=PKG_ITEMS.map(function(){return {include:false};});
 var bagChoice='ซอง PVC ใส';
 var bagSelected=false;
@@ -1703,7 +1703,7 @@ function updateSsetDisable(si){
 function addSset(){
   var scrollY=window.scrollY;
   var scrollY=window.scrollY;
-  ssetSets.push({setQty:0,items:[{sizeIdx:0,coat:'เคลือบใสเงา',qty:0}],bagSelected:false,bagChoice:'ซอง PVC ใส',pkg:[false,false],packOption:'แพ็กให้'});
+  ssetSets.push({setQty:0,items:[{sizeIdx:0,coat:'เคลือบใสเงา',qty:0}],bagSelected:false,bagChoice:'ซอง PVC ใส',pkg:[false,false],packOption:null});
   renderSset();
   window.scrollTo(0,scrollY);
 }
@@ -2151,6 +2151,12 @@ function renderSset(){
 
     var perSetFinal=perSetWithBag+pkgFlatTotal;
 
+    // ── เงื่อนไขบังคับเลือกก่อนกรอกจำนวน ──
+    var hasBagOrPkg=set.bagSelected||(set.pkg&&(set.pkg[0]||set.pkg[1]));
+    var hasPackOpt=!!set.packOption;
+    var canEnterQty=hasBagOrPkg&&hasPackOpt;
+    if(!canEnterQty&&set.setQty>0){set.setQty=0;}
+
     // ── ราคาต่อเซ็ต (สรุปก่อนกรอกจำนวน) ──
     var stkRow=document.createElement('div');
     stkRow.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;margin-top:10px;padding-top:8px;border-top:1px solid #e8e8e8;font-size:13px;';
@@ -2161,7 +2167,7 @@ function renderSset(){
     box.appendChild(stkRow);
 
     // ── การแพ็กของ ──
-    var ssetPackOpt=set.packOption||'แพ็กให้';
+    var ssetPackOpt=set.packOption||'';
     var packDiv=document.createElement('div');
     packDiv.style.cssText='margin-top:10px;padding:10px 12px;background:#f0f9ff;border:1.5px solid #90cdf4;border-radius:10px;';
     packDiv.innerHTML='<div style="font-size:12px;font-weight:700;color:#2b6cb0;margin-bottom:8px;">📦 การแพ็กของ</div>'
@@ -2182,11 +2188,24 @@ function renderSset(){
       });
     })(si);
 
+    // ── คำเตือนถ้ายังเลือกไม่ครบ ──
+    if(!canEnterQty){
+      var warnDiv=document.createElement('div');
+      warnDiv.style.cssText='margin-top:10px;padding:8px 12px;background:#fff3e0;border:1.5px solid #ff9800;border-radius:9px;font-size:12px;font-weight:600;color:#e65100;';
+      var missing=[];
+      if(!hasBagOrPkg)missing.push('ซอง/หัวแพ็ก');
+      if(!hasPackOpt)missing.push('การแพ็ก');
+      warnDiv.textContent='⚠️ กรุณาเลือก '+missing.join(' และ ')+' ก่อน ถึงจะกรอกจำนวนเซ็ตได้';
+      box.appendChild(warnDiv);
+    }
+
     // ── จำนวนเซ็ต (ย้ายมาไว้ล่างสุด) ──
     var qtyRow=document.createElement('div');
-    qtyRow.style.cssText='display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px;background:#fff;border-radius:8px;border:1px solid #e8e8e8;';
+    qtyRow.style.cssText='display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px;background:#fff;border-radius:8px;border:1px solid #e8e8e8;'+(canEnterQty?'':'opacity:0.5;');
     var qtyLbl=document.createElement('span');qtyLbl.className='qty-lbl';qtyLbl.style.fontWeight='600';qtyLbl.style.color='#666';qtyLbl.textContent='จำนวนเซ็ต';
     var qtyInp=document.createElement('input');qtyInp.type='number';qtyInp.className='qty-inp';qtyInp.min='0';qtyInp.max='999';qtyInp.value=set.setQty;
+    qtyInp.disabled=!canEnterQty;
+    if(!canEnterQty){qtyInp.style.cursor='not-allowed';}
     (function(idx){qtyInp.addEventListener('change',function(){setSsetSetQty(idx,this.value);});})(si);
     var qtyUnit=document.createElement('span');qtyUnit.className='qty-lbl';qtyUnit.textContent='เซ็ต (ขั้นต่ำ 10)';
     qtyRow.appendChild(qtyLbl);qtyRow.appendChild(qtyInp);qtyRow.appendChild(qtyUnit);
@@ -2740,7 +2759,7 @@ function resetOrder(){
   miniItems=[{stkType:'ลายร้าน',qty:0}];
   dc50Items=[{sizeIdx:0,coat:'เคลือบใสเงา',sheets:0}];
   dc100Items=[{sizeIdx:0,customCm:'',coat:'เคลือบใสเงา',qty:0}];
-  ssetSets=[{setQty:0,items:[{sizeIdx:0,coat:'เคลือบใสเงา',qty:0}],bagSelected:false,bagChoice:'ซอง PVC ใส',pkg:[false,false],packOption:'แพ็กให้'}];
+  ssetSets=[{setQty:0,items:[{sizeIdx:0,coat:'เคลือบใสเงา',qty:0}],bagSelected:false,bagChoice:'ซอง PVC ใส',pkg:[false,false],packOption:null}];
   bagChoice='ซอง PVC ใส';bagSelected=false;
   pkgSel=PKG_ITEMS.map(function(){return {include:false};});
   giftItems=[newGift()];
