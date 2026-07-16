@@ -655,7 +655,7 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:37px;height:110px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">2x6</span></div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:55px;height:55px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">3x3</span></div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:55px;height:74px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">3x4</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:46px;height:65px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">2.5x3.5</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:46px;height:65px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">5.5x8.5 cm</span></div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:65px;height:92px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">3.5x5</span></div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:74px;height:74px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">4x4</span></div>
       <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:74px;height:110px;background:#FAC775;border:1px solid #EF9F27;border-radius:2px;"></div><span style="font-size:10px;color:#888;">4x6</span></div>
@@ -997,7 +997,7 @@ var STD_ITEMS=[
   {label:'รูปอัด 2x3 นิ้ว',base:2,coat:3,twoSide:4,twoSideCoat:8,hasFrame:true},
   {label:'รูปอัด 2x4 นิ้ว',base:2,coat:5,twoSide:4,twoSideCoat:7},
   {label:'รูปอัด 2x6 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true},
-  {label:'รูปอัด 2.5x3.5 นิ้ว (เท่าบัตรประชาชน)',base:2.5,coat:5,hasFrame:true,hasCorner:true},
+  {label:'รูปอัด 5.5x8.5 cm (เท่าบัตรประชาชน)',base:2.5,coat:5,hasFrame:true,hasCorner:true},
   {label:'รูปอัด 2.5x5 นิ้ว (เท่าล็อตตารี่)',base:2.5,coat:5},
   {label:'รูปอัด 3x3 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true},
   {label:'รูปอัด 3x4 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true},
@@ -1411,7 +1411,7 @@ var GSEARCH_PRODUCTS=[
   {name:'รูปอัด 2x3 นิ้ว',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['2x3']},
   {name:'รูปอัด 2x4 นิ้ว',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['2x4']},
   {name:'รูปอัด 2x6 นิ้ว',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['2x6']},
-  {name:'รูปอัด 2.5x3.5 นิ้ว (เท่าบัตรประชาชน)',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['2.5x3.5','บัตรประชาชน']},
+  {name:'รูปอัด 5.5x8.5 cm (เท่าบัตรประชาชน)',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['2.5x3.5','5.5x8.5','บัตรประชาชน']},
   {name:'รูปอัด 2.5x5 นิ้ว (เท่าล็อตตารี่)',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['2.5x5','ล็อตตารี่','ลอตเตอรี่']},
   {name:'รูปอัด 3x3 นิ้ว',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['3x3']},
   {name:'รูปอัด 3x4 นิ้ว',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['3x4']},
@@ -2624,9 +2624,18 @@ function updateCopyBtn(){
   else{btn.disabled=true;btn.style.opacity='0.4';btn.style.cursor='not-allowed';}
 }
 
+function deliveryDataReady(){return _holidaysLoaded&&_fullDatesLoaded;}
+
 function openConfirmModal(){
+  if(!deliveryDataReady()){
+    var loadMsg=document.getElementById('copy-msg');
+    if(loadMsg){loadMsg.style.color='#e65100';loadMsg.textContent='⏳ ระบบกำลังโหลดข้อมูลคิว/วันหยุดค่ะ กรุณารอสักครู่แล้วลองกดใหม่นะคะ';}
+    return;
+  }
   var consentEl=document.querySelector('input[name="review-consent"]:checked');
   if(!consentEl){document.getElementById('consent-warn').style.display='block';return;}
+  var loadMsg2=document.getElementById('copy-msg');
+  if(loadMsg2){loadMsg2.style.color='';loadMsg2.textContent='';}
   // reset checkboxes
   document.getElementById('cm-chk1').checked=false;
   document.getElementById('cm-chk2').checked=false;
@@ -2647,6 +2656,11 @@ function confirmAndCopy(){
 }
 
 function copyOrder(){
+  if(!deliveryDataReady()){
+    var loadMsg3=document.getElementById('copy-msg');
+    if(loadMsg3){loadMsg3.style.color='#e65100';loadMsg3.textContent='⏳ ระบบกำลังโหลดข้อมูลคิว/วันหยุดค่ะ กรุณารอสักครู่แล้วลองกดใหม่นะคะ';}
+    return;
+  }
   var consentEl=document.querySelector('input[name="review-consent"]:checked');
   if(!consentEl){document.getElementById('consent-warn').style.display='block';return;}
   var lines=['📸 Polaroid_tamsung — สรุปออเดอร์','━━━━━━━━━━'],sub=0,hasPrint=false,hasSlow=false,hasPC=false,giftHasPC=false;
