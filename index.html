@@ -1184,8 +1184,8 @@ var giftItems=[];
 function newGift(){
   return {
     setQty:0,
-    prints:[{printIdx:0,printCoat:'ไม่เคลือบ',printFrame:'กรอบขาว',printQty:1}],
-    stickers:[{stickerSizeIdx:0,stickerCoat:'เคลือบใสเงา',stickerQty:1}],
+    prints:[],
+    stickers:[],
     dc50s:[],
     pcs:[],
     memos:[],
@@ -1240,7 +1240,9 @@ function calcGiftTotal(g){
     // STD_ITEMS index 0-12 (ถึง 4x6 นิ้ว) = GIFT_PRINT_ITEMS index 3-15 → ≤4×6 นิ้ว
     // STD_ITEMS index 13+ (5x7 ขึ้นไป) = GIFT_PRINT_ITEMS index 16+ → ใหญ่กว่า 4×6 นิ้ว
     var mi=g.prints&&g.prints[0]?g.prints[0].printIdx:0;
-    t+=(mi>=16)?5:2;
+    // GIFT_DC50 = [A7, A6, A5] → index 0=A7(เล็ก) 1=A6 2=A5(ใหญ่กว่า) → A6/A5 คิดหัวแพ็กราคาใหญ่
+    var hasBigDc50=(g.dc50s||[]).some(function(d){return d.dc50Qty>0&&d.dc50SizeIdx>=1;});
+    t+=(mi>=16||hasBigDc50)?5:2;
   }
   if(g.pkgLabel)t+=1.5;
   var needsMin10=(g.stickers||[]).some(function(s){return s.stickerQty>0;})
@@ -2329,7 +2331,8 @@ function renderGift(){
     var minSet=needsMin10?10:1;
     if(g.setQty>0&&g.setQty<minSet){giftItems[gi].setQty=minSet;g.setQty=minSet;}
     var mi=g.prints&&g.prints[0]?g.prints[0].printIdx:0;
-    var headPrice=(mi>=16)?5:2;
+    var hasBigDc50=(g.dc50s||[]).some(function(d){return d.dc50Qty>0&&d.dc50SizeIdx>=1;});
+    var headPrice=(mi>=16||hasBigDc50)?5:2;
     var row=document.createElement('div');row.className='item-row';
 
     var html='<span class="i-num">'+(gi+1)+'</span><div class="i-inner">';
@@ -2353,11 +2356,13 @@ function renderGift(){
       var pcOpts='<option value="ไม่เคลือบ"'+(p.printCoat==='ไม่เคลือบ'?' selected':'')+'>ไม่เคลือบ</option>';
       for(var k=0;k<COATS.length;k++)pcOpts+='<option value="'+COATS[k]+'"'+(p.printCoat===COATS[k]?' selected':'')+'>'+COATS[k]+'</option>';
       var pfOpts='';for(var k=0;k<FRAMES_ID.length;k++)pfOpts+='<option value="'+FRAMES_ID[k]+'"'+((p.printFrame||FRAMES_ID[0])===FRAMES_ID[k]?' selected':'')+'>'+FRAMES_ID[k]+'</option>';
+      var gpiPrice=GIFT_PRINT_ITEMS[p.printIdx];var punitP=gpiPrice?(gpiPrice.base+(p.printCoat!=='ไม่เคลือบ'?gpiPrice.coat:0)):0;
       html+='<div class="sub-box">';
-      html+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
       html+='<span style="font-size:12px;color:#aaa;">รูปที่ '+(pi2+1)+'</span>';
+      html+='<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#c2185b;">'+punitP+' ฿/ใบ</span>';
       if(g.prints.length>1)html+='<button class="rm-btn" onclick="rmGiftPrint('+gi+','+pi2+')">ลบ</button>';
-      html+='</div>';
+      html+='</div></div>';
       html+='<select style="width:100%;margin-bottom:6px;" onchange="setGiftPrintIdx('+gi+','+pi2+',this.value)">'+pOpts+'</select>';
       html+='<div class="sel-row"><select onchange="setGiftPrintCoat('+gi+','+pi2+',this.value)">'+pcOpts+'</select>';
       html+='<select onchange="setGiftPrintFrame('+gi+','+pi2+',this.value)">'+pfOpts+'</select></div></div>';
@@ -2375,14 +2380,15 @@ function renderGift(){
       var ssOpts='';for(var k=0;k<SSET.length;k++)ssOpts+='<option value="'+k+'"'+(s2.stickerSizeIdx===k?' selected':'')+'>'+SSET[k].size+'</option>';
       var scOpts='<option value="เคลือบใสเงา"'+(s2.stickerCoat==='เคลือบใสเงา'?' selected':'')+'>เคลือบใสเงา</option>';
       for(var k=0;k<SPECIAL.length;k++)scOpts+='<option value="'+SPECIAL[k]+'"'+(s2.stickerCoat===SPECIAL[k]?' selected':'')+'>'+SPECIAL[k]+'</option>';
+      var sUnit=(s2.stickerCoat==='เคลือบใสเงา'?SSET[s2.stickerSizeIdx].clear:SSET[s2.stickerSizeIdx].special);
       html+='<div class="sub-box">';
-      html+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
       html+='<span style="font-size:12px;color:#aaa;">ชิ้นงานที่ '+(si2+1)+'</span>';
+      html+='<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#c2185b;">'+sUnit+' ฿/ชิ้น</span>';
       if(g.stickers.length>1)html+='<button class="rm-btn" onclick="rmGiftSticker('+gi+','+si2+')">ลบ</button>';
-      html+='</div>';
+      html+='</div></div>';
       html+='<div class="sel-row"><select onchange="setGiftStickerSize('+gi+','+si2+',this.value)">'+ssOpts+'</select>';
-      html+='<select onchange="setGiftStickerCoat('+gi+','+si2+',this.value)">'+scOpts+'</select></div>';
-      html+='<div class="i-sub" style="margin-top:4px;">'+(s2.stickerCoat==='เคลือบใสเงา'?SSET[s2.stickerSizeIdx].clear:SSET[s2.stickerSizeIdx].special)+' ฿/ชิ้น</div></div>';
+      html+='<select onchange="setGiftStickerCoat('+gi+','+si2+',this.value)">'+scOpts+'</select></div></div>';
     }
     html+='<button class="add-btn" style="margin-top:6px;" onclick="addGiftSticker('+gi+')">+ เพิ่มชิ้นงาน</button>';
     html+='</div>';
@@ -2399,13 +2405,12 @@ function renderGift(){
       var dcOpts='<option value="เคลือบใสเงา"'+(d50.dc50Coat==='เคลือบใสเงา'?' selected':'')+'>เคลือบใสเงา</option>';
       for(var k=0;k<SPECIAL.length;k++)dcOpts+='<option value="'+SPECIAL[k]+'"'+(d50.dc50Coat===SPECIAL[k]?' selected':'')+'>'+SPECIAL[k]+'</option>';
       html+='<div class="sub-box">';
-      html+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
       html+='<span style="font-size:12px;color:#aaa;">ชิ้นงานที่ '+(d50i+1)+'</span>';
-      html+='<button class="rm-btn" onclick="rmGiftDc50('+gi+','+d50i+')">ลบ</button>';
-      html+='</div>';
+      html+='<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#c2185b;">'+dcU+' ฿/แผ่น</span>';
+      html+='<button class="rm-btn" onclick="rmGiftDc50('+gi+','+d50i+')">ลบ</button></div></div>';
       html+='<div class="sel-row"><select onchange="setGiftDc50Size('+gi+','+d50i+',this.value)">'+dOpts+'</select>';
-      html+='<select onchange="setGiftDc50Coat('+gi+','+d50i+',this.value)">'+dcOpts+'</select></div>';
-      html+='<div class="i-sub" style="margin-top:4px;">'+dcU+' ฿/แผ่น</div></div>';
+      html+='<select onchange="setGiftDc50Coat('+gi+','+d50i+',this.value)">'+dcOpts+'</select></div></div>';
     }
     html+='<button class="add-btn" style="margin-top:6px;" onclick="addGiftDc50('+gi+')">+ เพิ่มชิ้นงาน</button>';
     html+='</div>';
@@ -2420,14 +2425,13 @@ function renderGift(){
       var ptOpts='';for(var k=0;k<PC_TYPES.length;k++)ptOpts+='<option value="'+k+'"'+(pcItem2.pcTypeIdx===k?' selected':'')+'>'+PC_TYPES[k].label+' ('+PC_TYPES[k].price+'฿)</option>';
       var pcOpts2='';for(var k=0;k<COATS.length;k++)pcOpts2+='<option value="'+COATS[k]+'"'+(pcItem2.pcCoat===COATS[k]?' selected':'')+'>'+COATS[k]+'</option>';
       html+='<div class="sub-box">';
-      html+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
       html+='<span style="font-size:12px;color:#aaa;">ชิ้นงานที่ '+(pcI2+1)+'</span>';
-      html+='<button class="rm-btn" onclick="rmGiftPc('+gi+','+pcI2+')">ลบ</button>';
-      html+='</div>';
+      html+='<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#c2185b;">'+PC_TYPES[pcItem2.pcTypeIdx].price+' ฿/ใบ</span>';
+      html+='<button class="rm-btn" onclick="rmGiftPc('+gi+','+pcI2+')">ลบ</button></div></div>';
       html+='<div class="sel-row" style="flex-wrap:wrap;gap:6px;">';
       html+='<select style="width:100%;" onchange="setGiftPcType('+gi+','+pcI2+',this.value)">'+ptOpts+'</select>';
-      html+='<select onchange="setGiftPcCoat('+gi+','+pcI2+',this.value)">'+pcOpts2+'</select></div>';
-      html+='<div class="i-sub" style="margin-top:4px;">'+PC_TYPES[pcItem2.pcTypeIdx].price+' ฿/ใบ</div></div>';
+      html+='<select onchange="setGiftPcCoat('+gi+','+pcI2+',this.value)">'+pcOpts2+'</select></div></div>';
     }
     html+='<button class="add-btn" style="margin-top:6px;" onclick="addGiftPc('+gi+')">+ เพิ่มชิ้นงาน</button>';
     html+='</div>';
@@ -2441,10 +2445,10 @@ function renderGift(){
       var moItem2=g.memos[moI2];
       var moOpts='';for(var k=0;k<MEMO_OPTS.length;k++)moOpts+='<option value="'+k+'"'+(moItem2.memoOptIdx===k?' selected':'')+'>'+MEMO_OPTS[k].sheets+' แผ่น/ก้อน ('+MEMO_OPTS[k].price+'฿)</option>';
       html+='<div class="sub-box">';
-      html+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
       html+='<span style="font-size:12px;color:#aaa;">ชิ้นงานที่ '+(moI2+1)+'</span>';
-      html+='<button class="rm-btn" onclick="rmGiftMemo('+gi+','+moI2+')">ลบ</button>';
-      html+='</div>';
+      html+='<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#c2185b;">'+MEMO_OPTS[moItem2.memoOptIdx].price+' ฿/ก้อน</span>';
+      html+='<button class="rm-btn" onclick="rmGiftMemo('+gi+','+moI2+')">ลบ</button></div></div>';
       html+='<div class="sel-row"><select onchange="setGiftMemoOpt('+gi+','+moI2+',this.value)">'+moOpts+'</select></div></div>';
     }
     html+='<button class="add-btn" style="margin-top:6px;" onclick="addGiftMemo('+gi+')">+ เพิ่มชิ้นงาน</button>';
@@ -2459,11 +2463,12 @@ function renderGift(){
       var kpItem3=g.kps[kpI2];
       var kpOpts2='<option value="ไม่เคลือบ"'+(kpItem3.kpCoat==='ไม่เคลือบ'?' selected':'')+'>ไม่เคลือบ ('+KP_BASE+'฿)</option>';
       for(var k=0;k<COATS.length;k++)kpOpts2+='<option value="'+COATS[k]+'"'+(kpItem3.kpCoat===COATS[k]?' selected':'')+'>'+COATS[k]+' ('+(KP_BASE+KP_COAT)+'฿)</option>';
+      var kpUnit=KP_BASE+(kpItem3.kpCoat!=='ไม่เคลือบ'?KP_COAT:0);
       html+='<div class="sub-box">';
-      html+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
       html+='<span style="font-size:12px;color:#aaa;">ชิ้นงานที่ '+(kpI2+1)+'</span>';
-      html+='<button class="rm-btn" onclick="rmGiftKp('+gi+','+kpI2+')">ลบ</button>';
-      html+='</div>';
+      html+='<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#c2185b;">'+kpUnit+' ฿/ชิ้น</span>';
+      html+='<button class="rm-btn" onclick="rmGiftKp('+gi+','+kpI2+')">ลบ</button></div></div>';
       html+='<div class="sel-row"><select onchange="setGiftKpCoat('+gi+','+kpI2+',this.value)">'+kpOpts2+'</select></div></div>';
     }
     html+='<button class="add-btn" style="margin-top:6px;" onclick="addGiftKp('+gi+')">+ เพิ่มชิ้นงาน</button>';
@@ -2479,14 +2484,14 @@ function renderGift(){
       var kdCoatVal2=SPECIAL.indexOf(kdItem3.kdCoat)>=0?kdItem3.kdCoat:'';
       var kdOpts2='<option value=""'+(kdCoatVal2===''?' selected':'')+'>เคลือบใสเงา</option>';
       for(var k=0;k<SPECIAL.length;k++)kdOpts2+='<option value="'+SPECIAL[k]+'"'+(kdCoatVal2===SPECIAL[k]?' selected':'')+'>'+SPECIAL[k]+' (+'+KD_COAT+'฿/ชิ้น)</option>';
+      var kdUnit=KD_PRICE+(SPECIAL.indexOf(kdItem3.kdCoat)>=0?KD_COAT:0);
       html+='<div class="sub-box">';
-      html+='<div style="display:flex;justify-content:space-between;margin-bottom:6px;">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
       html+='<span style="font-size:12px;color:#aaa;">ชิ้นงานที่ '+(kdI2+1)+'</span>';
-      html+='<button class="rm-btn" onclick="rmGiftKd('+gi+','+kdI2+')">ลบ</button>';
-      html+='</div>';
+      html+='<div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;color:#c2185b;">'+kdUnit+' ฿/ชิ้น</span>';
+      html+='<button class="rm-btn" onclick="rmGiftKd('+gi+','+kdI2+')">ลบ</button></div></div>';
       html+='<div style="font-size:11px;color:#3B6D11;font-weight:600;margin-bottom:4px;">✨ เคลือบใสเงาฟรี</div>';
-      html+='<div class="sel-row"><select onchange="setGiftKdCoat('+gi+','+kdI2+',this.value)">'+kdOpts2+'</select></div>';
-      html+='<div class="i-sub" style="margin-top:4px;">'+(KD_PRICE+(SPECIAL.indexOf(kdItem3.kdCoat)>=0?KD_COAT:0))+' ฿/ชิ้น</div></div>';
+      html+='<div class="sel-row"><select onchange="setGiftKdCoat('+gi+','+kdI2+',this.value)">'+kdOpts2+'</select></div></div>';
     }
     html+='<button class="add-btn" style="margin-top:6px;" onclick="addGiftKd('+gi+')">+ เพิ่มชิ้นงาน</button>';
     html+='</div>';
