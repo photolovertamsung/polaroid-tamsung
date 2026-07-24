@@ -18,7 +18,7 @@
 .sticky-inner{width:100%;max-width:520px;background:#fff;border-top:1px solid #e8e8e8;box-shadow:0 -4px 20px rgba(0,0,0,.1);padding:10px 16px;display:flex;align-items:center;gap:10px;pointer-events:all;}
 .sticky-info{flex:1;min-width:0;}
 .sticky-total{font-size:16px;font-weight:700;color:#1a1a1a;line-height:1.2;}
-.sticky-date{font-size:11px;color:#16a34a;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sticky-date{font-size:13px;color:#16a34a;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sticky-btn{flex-shrink:0;background:linear-gradient(135deg,#06c755,#00a040);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;opacity:0.4;pointer-events:none;}
 .sticky-btn.active{opacity:1;pointer-events:all;}
 /* เพิ่ม padding ด้านล่างของ body ให้ sticky bar ไม่บัง content */
@@ -26,6 +26,8 @@ body{padding-bottom:72px;}
 
 #confirmModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:flex-end;justify-content:center;padding:0;}
 #confirmModal.open{display:flex;}
+#resetConfirmModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;align-items:center;justify-content:center;padding:20px;}
+#resetConfirmModal.open{display:flex;}
 .cm-wrap{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:520px;padding:20px 20px 32px;animation:slideUp .25s ease;}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .cm-title{font-size:14px;font-weight:700;color:#276749;margin-bottom:14px;text-align:center;}
@@ -894,9 +896,21 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
 
 </div>
 
-<button onclick="resetOrder()" style="width:100%;padding:11px;border-radius:12px;background:#fff;border:2px dashed #e0e0e0;color:#888;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
+<button onclick="openResetConfirm()" style="width:100%;padding:11px;border-radius:12px;background:#fff;border:2px dashed #e0e0e0;color:#888;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
   🔄 กดรีเซ็ตเพื่อเริ่มกดรายการใหม่
 </button>
+
+<div id="resetConfirmModal">
+  <div style="background:#fff;border-radius:18px;width:100%;max-width:340px;padding:24px 20px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,0.2);">
+    <div style="font-size:32px;margin-bottom:8px;">🔄</div>
+    <div style="font-size:15px;font-weight:700;color:#1a1a1a;margin-bottom:6px;">รีเซ็ตรายการทั้งหมดใช่ไหมคะ?</div>
+    <div style="font-size:12px;color:#888;margin-bottom:18px;">รายการที่เลือกไว้ทั้งหมดจะถูกล้างค่ะ</div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeResetConfirm()" style="flex:1;padding:12px;border-radius:12px;border:1.5px solid #e0e0e0;background:#fff;color:#888;font-size:13px;font-weight:600;cursor:pointer;">ยกเลิก</button>
+      <button onclick="doResetOrder()" style="flex:1;padding:12px;border-radius:12px;border:none;background:#dc2626;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">รีเซ็ตเลย</button>
+    </div>
+  </div>
+</div>
 
 <div class="section" style="margin-bottom:12px;">
   <div class="sec-title">การจัดส่ง</div>
@@ -908,24 +922,30 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
     <input type="radio" name="ship">
     <div><div class="s-lbl">ส่งแมสเซ็นเจอร์ <span style="font-size:11px;font-weight:400;color:#aaa;">(กทม และปริมณฑลเท่านั้น)</span></div><div class="s-desc" style="color:#aaa;">ค่าส่งคิดตามแอพเดลิเวอรี่ • ค่าจัดส่งจ่ายปลายทาง • ได้รับของภายในวันที่นัดส่ง</div></div>
   </label>
+  <div id="msg-pickup-info" style="display:none;margin-top:8px;background:#fff8f0;border:1.5px solid #fcd9a0;border-radius:12px;padding:14px 16px;font-size:12px;color:#1a1a1a;line-height:1.8;">
+    <div style="font-weight:700;color:#b45309;margin-bottom:6px;">📦 รายละเอียดการรับสินค้าผ่านแมสเซ็นเจอร์</div>
+    <div style="font-weight:600;margin-bottom:6px;">📌 รบกวนเช็กค่าจัดส่งก่อนเรียกแมสนะคะ</div>
+    <div style="font-weight:700;color:#dc2626;">คุณลูกค้าเป็นผู้เรียกแมสเซ็นเจอร์เข้ามารับสินค้าเอง<br>ชำระค่าจัดส่งปลายทาง เท่านั้น</div>
+    <div style="font-weight:600;margin-top:10px;margin-bottom:4px;">📍 จุดรับสินค้า</div>
+    <div>มัสยิดคอลิดีน<br>หมู่บ้านแกรนด์พลีโน่ สุขสวัสดิ์–พระราม 3<br>เข้าทางประชาอุทิศ 54 แยก 17</div>
+    <div style="margin-top:6px;">ค้นหาใน Lalamove / LINE MAN<br>"โพลารอยด์ตามสั่ง"</div>
+    <div style="margin-top:8px;"><a href="https://maps.app.goo.gl/1tpMT16ko78QqpJ88" target="_blank" style="color:#b45309;font-weight:600;text-decoration:underline;">🗺️ เปิดแผนที่ Google Maps</a></div>
+  </div>
 </div>
 <div id="del-box-wrap" style="background:#f0fdf4;border:2px solid #86efac;border-radius:14px;padding:14px 18px;margin-bottom:8px;text-align:center;">
   <div style="font-size:12px;color:#166534;font-weight:600;margin-bottom:4px;">📦 รอบจัดส่งของคุณ</div>
   <div class="del-txt" id="del-txt" style="font-size:20px;font-weight:700;color:#15803d;">กรุณาเลือกสินค้าก่อน</div>
   <div class="del-sub" id="del-sub" style="font-size:12px;color:#166534;margin-top:2px;">ระยะเวลาจะแสดงหลังเลือกรายการ</div>
   <div style="margin-top:10px;padding-top:10px;border-top:1px solid #86efac;text-align:center;">
-    <div style="font-size:12px;color:#1a1a1a;font-weight:600;margin-bottom:3px;">📦 ระยะเวลาหลังร้านจัดส่ง: กทม 1-3 วัน / ต่างจังหวัด 2-7 วัน</div>
-    <div style="font-size:12px;color:#1a1a1a;font-weight:600;margin-bottom:3px;">⚠️ วันจัดส่ง ≠ วันที่ได้รับของนะคะ</div>
-    <div style="font-size:11px;color:#1a1a1a;margin-bottom:4px;">(ขึ้นอยู่กับพื้นที่และขนส่ง)</div>
+    <div id="del-shipping-note">
+      <div style="font-size:12px;color:#1a1a1a;font-weight:600;margin-bottom:3px;">📦 ระยะเวลาหลังร้านจัดส่ง: กทม 1-3 วัน / ต่างจังหวัด 2-7 วัน</div>
+      <div style="font-size:12px;color:#1a1a1a;font-weight:600;margin-bottom:3px;">⚠️ วันจัดส่ง ≠ วันที่ได้รับของนะคะ</div>
+      <div style="font-size:11px;color:#1a1a1a;margin-bottom:4px;">(ขึ้นอยู่กับพื้นที่และขนส่ง)</div>
+    </div>
     <div style="font-size:12px;color:#dc2626;font-weight:600;">⚠️ รอบส่งนี้สำหรับโอนวันนี้</div>
   </div>
 </div>
 <!-- Banner เตือนวันหยุด (ย้ายไปด้านบนแล้ว) -->
-<div class="file-sec">
-  <div class="sec-title">วิธีส่งไฟล์รูปให้เรา</div>
-  <div class="file-row"><div style="font-size:20px;">💬</div><div><div style="font-size:13px;font-weight:600;">LINE</div><div style="font-size:12px;color:#aaa;">ส่งไฟล์รูปทาง LINE หลังยืนยันออเดอร์</div></div></div>
-  <div class="file-row"><div style="font-size:20px;">📁</div><div><div style="font-size:13px;font-weight:600;">Google Drive / Google Photos</div><div style="font-size:12px;color:#aaa;">แชร์ลิงก์โฟลเดอร์มาได้เลย</div></div></div>
-</div>
 <div class="section" style="margin-bottom:12px;">
   <div class="sec-title">📝 หมายเหตุ / รายละเอียดเพิ่มเติม</div>
   <textarea id="order-note" placeholder="ใส่ลิงก์งาน / ข้อความอยากบอกบลู" style="width:100%;min-height:80px;font-size:13px;padding:10px;border-radius:10px;border:1px solid #e0e0e0;background:#f8f8f8;color:#1a1a1a;resize:vertical;font-family:inherit;line-height:1.6;" oninput="recalc()"></textarea>
@@ -1638,6 +1658,8 @@ function selShip(v){
   shipMethod=v;
   document.getElementById('opt-post').classList.toggle('sel',v==='post');
   document.getElementById('opt-msg').classList.toggle('sel',v==='msg');
+  var msgInfo=document.getElementById('msg-pickup-info');
+  if(msgInfo) msgInfo.style.display=(v==='msg')?'block':'none';
   recalc();
 }
 function minCoatQty(coat){return coat!=='ไม่เคลือบ'?10:0;}
@@ -1658,7 +1680,7 @@ function rmCustom(i){customItems.splice(i,1);renderCustom();}
 function addCustom(){customItems.push({w:5,h:5,coat:'ไม่เคลือบ',qty:0});renderCustom();}
 function setPcType(i,v){pcItems[i].typeIdx=+v;renderExtra();}
 function setPcCoat(i,v){pcItems[i].coat=v;renderExtra();}
-function setPcQty(i,v){pcItems[i].qty=Math.round(+v)||0;renderExtra();}
+function setPcQty(i,v){v=Math.round(+v)||0;pcItems[i].qty=v>0?Math.max(10,v):0;renderExtra();}
 function rmPc(i){pcItems.splice(i,1);renderExtra();}
 function setMemoOpt(i,v){memoItems[i].optIdx=+v;renderExtra();}
 function setMemoQty(i,v){v=Math.round(+v)||0;memoItems[i].qty=v>0?Math.max(6,v):0;renderExtra();}
@@ -1953,7 +1975,7 @@ function renderExtra(){
     for(var k=0;k<PC_TYPES.length;k++)tOpts+='<option value="'+k+'"'+(s.typeIdx===k?' selected':'')+'>'+PC_TYPES[k].label+' ('+PC_TYPES[k].price+'฿)</option>';
     for(var k=0;k<COATS.length;k++)cOpts+='<option value="'+COATS[k]+'"'+(s.coat===COATS[k]?' selected':'')+'>'+COATS[k]+'</option>';
     var row=document.createElement('div');row.className='item-row';
-    row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">Photocard</div>'+(pcItems.length>1?'<button class="rm-btn" onclick="rmPc('+i+')">ลบ</button>':'')+'</div><div class="sel-row"><select onchange="setPcType('+i+',this.value)">'+tOpts+'</select><select onchange="setPcCoat('+i+',this.value)">'+cOpts+'</select></div><div class="i-sub">'+pt.desc+'</div><div class="qty-row"><span class="qty-lbl">จำนวน</span><input class="qty-inp" type="number" min="0" max="9999" value="'+s.qty+'" onchange="setPcQty('+i+',this.value)"><span class="qty-lbl">ใบ</span></div><span class="warn">⚠️ คละลายเคลือบขั้นต่ำ 10 ใบ</span></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
+    row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">Photocard</div>'+(pcItems.length>1?'<button class="rm-btn" onclick="rmPc('+i+')">ลบ</button>':'')+'</div><div class="sel-row"><select onchange="setPcType('+i+',this.value)">'+tOpts+'</select><select onchange="setPcCoat('+i+',this.value)">'+cOpts+'</select></div><div class="i-sub">'+pt.desc+'</div><div class="qty-row"><span class="qty-lbl">จำนวน</span><input class="qty-inp" type="number" min="0" max="9999" value="'+s.qty+'" onchange="setPcQty('+i+',this.value)"><span class="qty-lbl">ใบ</span></div><span class="warn">⚠️ขั้นต่ำ 10 ใบ คละรูปได้</span></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
     cp.appendChild(row);
   }
   var cm=document.getElementById('memo-rows');cm.innerHTML='';
@@ -2590,17 +2612,20 @@ function recalc(){
   var stickyBtn=document.getElementById('sticky-btn');
   if(stickyTotal) stickyTotal.textContent='💰 '+totalAmt+' บาท';
   if(stickyBtn){if(sub>0){stickyBtn.classList.add('active');}else{stickyBtn.classList.remove('active');}}
-  var dTxt,dSub;
+  var dTxt,dSub,dHtml=false;
   var delDays2=hasSlow?7:((hasPC||giftHasPC2)?3:(hasPrint?2:7));
   if(!hasPrint&&!hasSlow&&!hasPC&&!giftHasPC2){dTxt='กรุณาเลือกสินค้าก่อน';dSub='ระยะเวลาจะแสดงหลังเลือกรายการ';}
+  else if(shipMethod==='msg'){dTxt='🛵 เรียกแมสมารับได้ในวันที่:<br>'+addDaysNoSunday(delDays2,hasSlow);dSub='';dHtml=true;}
   else{dTxt='📅 จัดส่งงานภายใน: '+addDaysNoSunday(delDays2,hasSlow);dSub='';}
   var delTxtEl=document.getElementById('del-txt');
   var delSubEl=document.getElementById('del-sub');
-  if(delTxtEl) delTxtEl.textContent=dTxt;
+  if(delTxtEl){if(dHtml)delTxtEl.innerHTML=dTxt;else delTxtEl.textContent=dTxt;}
+  var delShipNote=document.getElementById('del-shipping-note');
+  if(delShipNote) delShipNote.style.display=(shipMethod==='msg')?'none':'block';
   if(delSubEl) delSubEl.textContent=dSub;
   // อัป sticky date
   var stickyDate=document.getElementById('sticky-date');
-  if(stickyDate) stickyDate.textContent=hasPrint||hasSlow||hasPC||giftHasPC2?addDaysNoSunday(delDays2,hasSlow):'📅 เลือกสินค้าก่อนนะคะ';
+  if(stickyDate) stickyDate.textContent=hasPrint||hasSlow||hasPC||giftHasPC2?((shipMethod==='msg'?'🛵 เรียกแมสมารับได้ในวันที่: ':'📅 จัดส่งภายใน: ')+addDaysNoSunday(delDays2,hasSlow)):'📅 เลือกสินค้าก่อนนะคะ';
   if(typeof calcDelivery==='function') calcDelivery();
   // คำนวณ deliveryDate สำหรับ banner
   var _delDate=null;
@@ -2719,6 +2744,10 @@ function openConfirmModal(){
   document.getElementById('cm-chk1').checked=false;
   document.getElementById('cm-chk2').checked=false;
   document.getElementById('cm-ok-btn').disabled=true;
+  // โชว์วันที่รอบจัดส่งจริงให้เห็นชัดๆ ก่อนกดสั่ง
+  var cmDelEl=document.getElementById('cm-delivery-date');
+  var delTxtSrc=document.getElementById('del-txt');
+  if(cmDelEl&&delTxtSrc) cmDelEl.textContent=delTxtSrc.textContent;
   document.getElementById('confirmModal').classList.add('open');
 }
 function closeConfirmModal(){
@@ -2837,8 +2866,10 @@ function copyOrder(){
   });
 }
 
-function resetOrder(){
-  if(!confirm('รีเซ็ตรายการทั้งหมดใช่ไหมคะ?')) return;
+function openResetConfirm(){document.getElementById('resetConfirmModal').classList.add('open');}
+function closeResetConfirm(){document.getElementById('resetConfirmModal').classList.remove('open');}
+function doResetOrder(){
+  closeResetConfirm();
   idItems=[{itemIdx:null,coat:'ไม่เคลือบ',frame:'กรอบขาว',qty:0}];
   selectedStdIdx=[];
   customItems=[];
@@ -3488,6 +3519,7 @@ function goGallery(id,idx){
         <span class="cm-icon">📅</span>
         <div>
           <p class="cm-row-title">รอบจัดส่ง — เปลี่ยนไม่ได้หลังโอน</p>
+          <p class="cm-row-sub" id="cm-delivery-date" style="font-size:15px;font-weight:800;color:#dc2626;background:#fff5f5;border:1.5px solid #fca5a5;border-radius:8px;padding:6px 10px;margin-top:4px;display:inline-block;"></p>
           <p class="cm-row-sub">วันที่รับของโอเคแล้วใช่ไหม?</p>
         </div>
       </label>
