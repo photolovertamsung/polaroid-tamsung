@@ -1211,7 +1211,7 @@ function newGift(){
     memos:[],
     kps:[],
     kds:[],
-    pkgHead:false,pkgLabel:false,
+    pkgHead:false,pkgBag:false,
     packOption:'แพ็กให้'
   };
 }
@@ -1264,7 +1264,6 @@ function calcGiftTotal(g){
     var hasBigDc50=(g.dc50s||[]).some(function(d){return d.dc50Qty>0&&d.dc50SizeIdx>=1;});
     t+=(mi>=16||hasBigDc50)?5:2;
   }
-  if(g.pkgLabel)t+=1.5;
   var needsMin10=(g.stickers||[]).some(function(s){return s.stickerQty>0;})
     ||(g.dc50s||[]).some(function(x){return x.dc50Qty>0;})
     ||(g.pcs||[]).some(function(x){return x.pcQty>0;})
@@ -1841,6 +1840,7 @@ function setGiftKdCoat(gi,ki,v){giftItems[gi].kds[ki].kdCoat=v||'เคลือ
 function setGiftKdQty(gi,ki,v){giftItems[gi].kds[ki].kdQty=Math.round(+v)||0;renderGift();}
 
 function toggleGiftExtra(gi,key,v){giftItems[gi][key]=v;renderGift();}
+function setGiftPkg(gi,type){giftItems[gi].pkgHead=(type==='head');giftItems[gi].pkgBag=(type==='bag');renderGift();}
 function setGiftField(gi,key,v){giftItems[gi][key]=isNaN(+v)?v:+v||v;renderGift();}
 
 // ===== RENDER ID =====
@@ -2520,12 +2520,15 @@ function renderGift(){
 
     // ── 8. แพ็กเกจจิ้ง ──
     var openPkg=isGiftOpen(gi,'pkg');
+    var canEnterGiftQty=!!(g.pkgHead||g.pkgBag);
+    if(!canEnterGiftQty&&g.setQty>0){giftItems[gi].setQty=0;g.setQty=0;}
     html+='<div class="gift-acc-hd'+(openPkg?' open':'')+'" onclick="toggleGiftAcc('+gi+',\'pkg\')">';
-    html+='<span class="gift-acc-label">📦 แพ็กเกจจิ้งในเซ็ต <span style="font-size:11px;font-weight:400;color:#aaa;">(เลือกก็ได้ ไม่เลือกก็ได้)</span></span>';
+    html+='<span class="gift-acc-label">📦 แพ็กเกจจิ้ง <span style="font-size:11px;font-weight:400;color:#aaa;">(เลือกอย่างใดอย่างหนึ่ง)</span></span>';
     html+='<span class="gift-acc-arrow">▼</span></div>';
     html+='<div class="gift-acc-body'+(openPkg?' open':'')+'">';
-    html+='<label style="display:flex;align-items:center;gap:6px;margin-bottom:6px;cursor:pointer;font-size:13px;"><input type="checkbox" '+(g.pkgHead?'checked':'')+' onchange="toggleGiftExtra('+gi+',\'pkgHead\',this.checked)"> หัวแพ็ก '+headPrice+'฿/เซ็ต</label>';
-    html+='<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="checkbox" '+(g.pkgLabel?'checked':'')+' onchange="toggleGiftExtra('+gi+',\'pkgLabel\',this.checked)"> Sticker Label 4×6 cm (1.5฿/เซ็ต)</label>';
+    html+='<label style="display:flex;align-items:center;gap:6px;margin-bottom:6px;cursor:pointer;font-size:13px;"><input type="radio" name="gift-pkg-'+gi+'" '+(g.pkgHead?'checked':'')+' onchange="setGiftPkg('+gi+',\'head\')"> หัวแพ็ก '+headPrice+'฿/เซ็ต</label>';
+    html+='<label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;"><input type="radio" name="gift-pkg-'+gi+'" '+(g.pkgBag?'checked':'')+' onchange="setGiftPkg('+gi+',\'bag\')"> ถุงฝากาว (ฟรี)</label>';
+    if(!canEnterGiftQty)html+='<div style="margin-top:8px;padding:8px 12px;background:#fff3e0;border:1.5px solid #ff9800;border-radius:9px;font-size:12px;font-weight:600;color:#e65100;">⚠️ กรุณาเลือกแพ็กเกจจิ้งก่อน ถึงจะกรอกจำนวนเซ็ตได้</div>';
     html+='</div>';
 
     // ── ราคาต่อเซ็ต (สรุปก่อนกรอกจำนวน) ──
@@ -2545,9 +2548,9 @@ function renderGift(){
     html+='</div></div>';
 
     // ── จำนวนเซ็ต (ย้ายมาไว้ล่างสุด) ──
-    html+='<div class="qty-row" style="margin-top:10px;padding:8px;background:#fff;border-radius:8px;border:1px solid #e8e8e8;">';
+    html+='<div class="qty-row" style="margin-top:10px;padding:8px;background:#fff;border-radius:8px;border:1px solid #e8e8e8;'+(canEnterGiftQty?'':'opacity:0.5;')+'">';
     html+='<span class="qty-lbl" style="font-weight:600;color:#666;">จำนวนเซ็ต</span>';
-    html+='<input class="qty-inp" type="number" min="1" max="999" value="'+g.setQty+'" onchange="setGiftQty('+gi+',this.value)">';
+    html+='<input class="qty-inp" type="number" min="1" max="999" value="'+g.setQty+'" onchange="setGiftQty('+gi+',this.value)"'+(canEnterGiftQty?'':' disabled style="cursor:not-allowed;"')+'>';
     html+='<span class="qty-lbl">เซ็ต</span></div>';
     if(needsMin10&&g.setQty>0&&g.setQty<10)html+='<span class="warn" style="margin-top:6px;display:block;">⚠️ มีสต๊ก/การ์ด/เมโม — ขั้นต่ำ 10 เซ็ต</span>';
 
@@ -2813,7 +2816,7 @@ function copyOrder(){
     (g.kps||[]).forEach(function(kpItem){if(kpItem.kpQty>0){var kpU=KP_BASE+(kpItem.kpCoat!=='ไม่เคลือบ'?KP_COAT:0);giftL.push('  - พวงกุญแจรูป: '+kpItem.kpCoat+' x'+kpItem.kpQty+' ('+kpU+'฿/ชิ้น)');}});
     (g.kds||[]).forEach(function(kdItem){if(kdItem.kdQty>0)giftL.push('  - พวงกุญแจ Die-cut: '+kdItem.kdCoat+' x'+kdItem.kdQty+' ('+(KD_PRICE+(SPECIAL.indexOf(kdItem.kdCoat)>=0?KD_COAT:0))+'฿/ชิ้น)');});
     if(g.pkgHead)giftL.push('  - หัวแพ็ก');
-    if(g.pkgLabel)giftL.push('  - Sticker Label 4×6 cm');
+    if(g.pkgBag)giftL.push('  - ถุงฝากาว (ฟรี)');
     giftL.push('  📦 การแพ็ก: '+(g.packOption||'แพ็กให้'));
     // คำนวณวันตาม logic ใหม่
     var gHasSlow=(g.stickers&&g.stickers.some(function(s){return s.stickerQty>0;}))
