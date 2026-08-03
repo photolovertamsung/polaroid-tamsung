@@ -303,6 +303,7 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
   </div>
   <div class="print-acc-body" id="acc-body-id">
     <div class="section" style="margin-bottom:0;">
+      <div class="info-box">เคลือบขั้นต่ำ 10 ใบ/ลาย • เลือกแบบขอบได้ (กรอบขาว/เต็มใบ)</div>
       <div class="gallery-wrap">
         <button class="gallery-toggle" onclick="toggleGallery('id',this)" style="width:100%;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:linear-gradient(135deg,#fff0f5,#fce4ec);border:2px solid #f48fb1;border-radius:12px;cursor:pointer;font-size:13px;font-weight:700;color:#c2185b;margin-bottom:8px;">
           <span>🖼 ดูตัวอย่างสินค้า</span><span>▼</span>
@@ -541,6 +542,7 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
       <span class="print-acc-arrow">▼</span>
     </div>
     <div class="print-acc-body" id="acc-body-dc100">
+    <div style="background:#fff3e0;border:1.5px solid #ff9800;border-radius:10px;padding:9px 13px;margin-bottom:12px;font-size:12px;color:#e65100;line-height:1.6;">⚠️ ตอนนี้สติ๊กเกอร์ขนาด 5 cm ขึ้นไป ไม่มีซองใสสวมให้แล้ว เนื่องจากราคาซองใสเพิ่มขึ้น ต้องขออภัยเป็นอย่างสูงค่ะ</div>
     <div class="gallery-slider" style="position:relative;margin-bottom:10px;">
       <div class="gallery-track" id="gallery-track-stk100"></div>
       <button class="gallery-nav prev" onclick="galleryPrev('stk100')">‹</button>
@@ -1314,11 +1316,9 @@ function loadFullDatesFromSheet(){
       var rows=json.table.rows||[];
       _cachedFullDatesPhoto=[];
       _cachedFullDatesSticker=[];
-      console.log('[Queue] rows:', rows.length);
       rows.forEach(function(row){
         if(!row.c||!row.c[0]||!row.c[0].v)return;
         var v=row.c[0].v;
-        console.log('[Queue] raw value:', v, 'col1(รูป):', row.c[1]&&row.c[1].v, 'col2(สติ๊กเกอร์):', row.c[2]&&row.c[2].v);
         var key='';
         var m=String(v).match(/Date\((\d+),(\d+),(\d+)\)/);
         if(m){
@@ -1333,14 +1333,11 @@ function loadFullDatesFromSheet(){
         if(key){
           var statusPhoto=row.c[1]&&row.c[1].v?String(row.c[1].v).trim():'';
           var statusSticker=row.c[2]&&row.c[2].v?String(row.c[2].v).trim():'';
-          console.log('[Queue] key:', key, 'statusPhoto:', statusPhoto, 'statusSticker:', statusSticker);
           if(statusPhoto==='รอบเต็ม') _cachedFullDatesPhoto.push(key);
           if(statusSticker==='รอบเต็ม') _cachedFullDatesSticker.push(key);
         }
       });
       _fullDatesLoaded=true;
-      console.log('[Queue] fullDates(รูป) loaded:', _cachedFullDatesPhoto);
-      console.log('[Queue] fullDates(สติ๊กเกอร์) loaded:', _cachedFullDatesSticker);
       recalc();
       if(typeof calcDelivery==='function') calcDelivery();
     }catch(e){_cachedFullDatesPhoto=[];_cachedFullDatesSticker=[];_fullDatesLoaded=true;}
@@ -2059,7 +2056,7 @@ function renderDiecut(){
       breakdown='<span class="warn" style="display:block;margin-top:6px;">⚠️ ไม่สามารถคำนวณขนาดนี้ได้ ลองใหม่อีกครั้งนะคะ</span>';
     }
     var row=document.createElement('div');row.className='item-row';
-    row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">Die-cut 100% A4</div>'+(dc100Items.length>1?'<button class="rm-btn" onclick="rmDc100('+i+')">ลบ</button>':'')+'</div><select onchange="setDc100Size('+i+',this.value)" style="margin-bottom:4px;">'+szOpts+'</select>'+customInput+'<select onchange="setDc100Coat('+i+',this.value)" style="margin-top:4px;">'+cOpts+'</select><div class="qty-row" style="margin-top:6px;"><span class="qty-lbl">จำนวนที่ต้องการ</span><input class="qty-inp" type="number" min="0" max="9999" value="'+s.qty+'" onchange="setDc100Qty('+i+',this.value)"><span class="qty-lbl">ชิ้น</span></div>'+breakdown+'<div class="i-sub">คละได้ 2 ลาย/แผ่น</div></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
+    row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">Die-cut 100% A4</div>'+(dc100Items.length>1?'<button class="rm-btn" onclick="rmDc100('+i+')">ลบ</button>':'')+'</div><select onchange="setDc100Size('+i+',this.value)" style="margin-bottom:4px;">'+szOpts+'</select>'+customInput+'<select onchange="setDc100Coat('+i+',this.value)" style="margin-top:4px;">'+cOpts+'</select><div class="qty-row" style="margin-top:6px;"><span class="qty-lbl" style="color:#1a1a1a;font-weight:700;">แจ้งจำนวนชิ้นที่ต้องการ</span><input class="qty-inp" type="number" min="0" max="9999" value="'+s.qty+'" onchange="setDc100Qty('+i+',this.value)"><span class="qty-lbl">ชิ้น</span></div>'+breakdown+'<div class="i-sub">คละได้ 2 ลาย/แผ่น</div></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
     c100.appendChild(row);
   }
   renderPstkTyped('pstkyadom-rows',pstkYadom,PSTK_YADOM_TYPES,'setPstkYadomType','setPstkYadomCoat','setPstkYadomQty');
@@ -2619,7 +2616,7 @@ function recalc(){
   var delDays2=hasSlow?7:((hasPC||giftHasPC2)?3:(hasPrint?2:7));
   if(!hasPrint&&!hasSlow&&!hasPC&&!giftHasPC2){dTxt='กรุณาเลือกสินค้าก่อน';dSub='ระยะเวลาจะแสดงหลังเลือกรายการ';}
   else if(shipMethod==='msg'){dTxt='🛵 เรียกแมสมารับได้ในวันที่:<br>'+addDaysNoSunday(delDays2,hasSlow);dSub='';dHtml=true;}
-  else{dTxt='📅 จัดส่งงานภายใน: '+addDaysNoSunday(delDays2,hasSlow);dSub='';}
+  else{dTxt='📅 จัดส่งสินค้า: '+addDaysNoSunday(delDays2,hasSlow);dSub='';}
   var delTxtEl=document.getElementById('del-txt');
   var delSubEl=document.getElementById('del-sub');
   if(delTxtEl){if(dHtml)delTxtEl.innerHTML=dTxt;else delTxtEl.textContent=dTxt;}
@@ -2628,7 +2625,7 @@ function recalc(){
   if(delSubEl) delSubEl.textContent=dSub;
   // อัป sticky date
   var stickyDate=document.getElementById('sticky-date');
-  if(stickyDate) stickyDate.textContent=hasPrint||hasSlow||hasPC||giftHasPC2?((shipMethod==='msg'?'🛵 เรียกแมสมารับได้ในวันที่: ':'📅 จัดส่งภายใน: ')+addDaysNoSunday(delDays2,hasSlow)):'📅 เลือกสินค้าก่อนนะคะ';
+  if(stickyDate) stickyDate.textContent=hasPrint||hasSlow||hasPC||giftHasPC2?((shipMethod==='msg'?'🛵 เรียกแมสมารับได้ในวันที่: ':'📅 จัดส่งสินค้า: ')+addDaysNoSunday(delDays2,hasSlow)):'📅 เลือกสินค้าก่อนนะคะ';
   if(typeof calcDelivery==='function') calcDelivery();
   // คำนวณ deliveryDate สำหรับ banner
   var _delDate=null;
