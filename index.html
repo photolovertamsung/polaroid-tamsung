@@ -540,6 +540,10 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
     </div>
     <div class="print-acc-body" id="acc-body-dc100">
     <div style="background:#fff3e0;border:1.5px solid #ff9800;border-radius:10px;padding:9px 13px;margin-bottom:12px;font-size:12px;color:#e65100;line-height:1.6;">⚠️ ตอนนี้สติ๊กเกอร์ขนาด 5 cm ขึ้นไป ไม่มีซองใสสวมให้แล้ว เนื่องจากราคาซองใสเพิ่มขึ้น ต้องขออภัยเป็นอย่างสูงค่ะ</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <button type="button" onclick="openLightbox('https://i.ibb.co/h18t79M7/3.jpg')" style="background:#EEEDFE;border:1px solid #CECBF6;color:#3C3489;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;">📏 ดูตัวอย่างขนาด</button>
+      <button type="button" onclick="openLightbox('https://i.ibb.co/0yrgq9W9/4.png')" style="background:#FAEEDA;border:1px solid #FAC775;color:#854F0B;border-radius:20px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;">🎨 ดูตัวอย่างลายเคลือบ</button>
+    </div>
     <div class="gallery-slider" style="position:relative;margin-bottom:10px;">
       <div class="gallery-track" id="gallery-track-stk100"></div>
       <button class="gallery-nav prev" onclick="galleryPrev('stk100')">‹</button>
@@ -786,10 +790,11 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
 
     <!-- เคลือบ -->
     <div style="font-size:12px;font-weight:600;color:#888;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">แบบเคลือบ</div>
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
       <div style="background:#EAF3DE;border:1px solid #C0DD97;border-radius:8px;padding:8px 14px;font-size:12px;"><span style="color:#3B6D11;font-weight:600;">เคลือบใสเงา</span> — ฟรี</div>
       <div style="background:#FAEEDA;border:1px solid #FAC775;border-radius:8px;padding:8px 14px;font-size:12px;"><span style="color:#854F0B;font-weight:600;">เคลือบพิเศษ</span> — +10 ฿/แผ่น</div>
     </div>
+    <img src="https://i.ibb.co/0yrgq9W9/4.png" alt="ตัวอย่างลายเคลือบพิเศษ" style="width:100%;border-radius:12px;margin-bottom:14px;cursor:pointer;" onclick="openLightbox(this.src)" onerror="this.style.display='none'">
 
     <!-- คละลาย -->
     <div style="font-size:12px;font-weight:600;color:#888;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">การคละลาย (ต่อ 1 แผ่น A4)</div>
@@ -841,22 +846,7 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
 
     <!-- ขนาดสติ๊กเกอร์ -->
     <div style="font-size:12px;font-weight:600;color:#888;margin:14px 0 8px;text-transform:uppercase;letter-spacing:0.5px;">ขนาดสติ๊กเกอร์ (หน่วย cm)</div>
-    <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:15px;height:15px;border-radius:50%;background:#CECBF6;border:1.5px solid #AFA9EC;"></div><span style="font-size:10px;color:#888;">1.5</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:20px;height:20px;border-radius:50%;background:#CECBF6;border:1.5px solid #AFA9EC;"></div><span style="font-size:10px;color:#888;">2</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:25px;height:25px;border-radius:50%;background:#CECBF6;border:1.5px solid #AFA9EC;"></div><span style="font-size:10px;color:#888;">2.5</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:30px;height:30px;border-radius:50%;background:#9FE1CB;border:1.5px solid #5DCAA5;"></div><span style="font-size:10px;color:#888;">3</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:35px;height:35px;border-radius:50%;background:#9FE1CB;border:1.5px solid #5DCAA5;"></div><span style="font-size:10px;color:#888;">3.5</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:40px;height:40px;border-radius:50%;background:#9FE1CB;border:1.5px solid #5DCAA5;"></div><span style="font-size:10px;color:#888;">4</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:45px;height:45px;border-radius:50%;background:#9FE1CB;border:1.5px solid #5DCAA5;"></div><span style="font-size:10px;color:#888;">4.5</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:50px;height:50px;border-radius:50%;background:#FAC775;border:1.5px solid #EF9F27;"></div><span style="font-size:10px;color:#888;">5</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:55px;height:55px;border-radius:50%;background:#FAC775;border:1.5px solid #EF9F27;"></div><span style="font-size:10px;color:#888;">5.5</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:60px;height:60px;border-radius:50%;background:#FAC775;border:1.5px solid #EF9F27;"></div><span style="font-size:10px;color:#888;">6</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:70px;height:70px;border-radius:50%;background:#F5C4B3;border:1.5px solid #F0997B;"></div><span style="font-size:10px;color:#888;">7</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:80px;height:80px;border-radius:50%;background:#F5C4B3;border:1.5px solid #F0997B;"></div><span style="font-size:10px;color:#888;">8</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:90px;height:90px;border-radius:50%;background:#F0997B;border:1.5px solid #D85A30;"></div><span style="font-size:10px;color:#888;">9</span></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="width:100px;height:100px;border-radius:50%;background:#F0997B;border:1.5px solid #D85A30;"></div><span style="font-size:10px;color:#888;">10</span></div>
-    </div>
+    <img src="https://i.ibb.co/h18t79M7/3.jpg" alt="ตัวอย่างขนาดสติ๊กเกอร์จริง" style="width:100%;border-radius:12px;cursor:pointer;" onclick="openLightbox(this.src)" onerror="this.style.display='none'">
   </div>
 
   <!-- Section 3: Die-cut 50% sheet sizes -->
