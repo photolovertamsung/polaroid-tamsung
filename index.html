@@ -1446,16 +1446,10 @@ function addDaysNoSunday(days,isSticker){
   // เช็ค cutoff 20:00 น.
   var now=new Date();
   if(now.getHours()>=20) base.setDate(base.getDate()+1);
-  // ข้ามวันหยุดพิเศษที่วันเริ่ม
+  // ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษ
   while(!isWorkday(base)) base.setDate(base.getDate()+1);
   var d=new Date(base);
-  var count=0;
-  while(count<days){
-    d.setDate(d.getDate()+1);
-    if(isWorkday(d))count++;
-  }
-  while(!isWorkday(d)){d.setDate(d.getDate()+1);}
-  // ข้ามวันรอบเต็ม
+  // ข้ามวันรอบเต็ม (กำหนดเองในชีทคิว) — ไม่มีการบวกวันผลิตคงที่แล้ว
   var safety=0;
   while(isFullDate(d,isSticker)&&safety<30){d.setDate(d.getDate()+1);while(!isWorkday(d))d.setDate(d.getDate()+1);safety++;}
   var dd=d.getDate(),mm=d.getMonth()+1,yy=d.getFullYear();
@@ -1634,23 +1628,12 @@ function calcDelivery(){
   // ข้ามเสาร์-อาทิตย์และวันหยุดพิเศษที่วันเริ่มต้น
   while(!isWorkday(base)){base.setDate(base.getDate()+1);}
 
-  // วันผลิต
-  var prodDays=isSlow?7:2;
-
   // เคลียร์ warning วันหยุด
   var warnEl2=document.getElementById('cd-holiday-warn');
   if(warnEl2) warnEl2.style.display='none';
 
-  // นับวันผลิต (ข้ามอาทิตย์ + วันหยุดพิเศษ)
+  // ไม่มีการบวกวันผลิตคงที่แล้ว — ใช้วันที่ใกล้สุดที่ไม่ใช่วันหยุดและไม่รอบเต็ม (กำหนดเองในชีทคิว)
   var cur=new Date(base);
-  var counted=0;
-  while(counted<prodDays){
-    cur.setDate(cur.getDate()+1);
-    if(isWorkday(cur)) counted++;
-  }
-
-  // วันส่งต้องไม่ใช่วันหยุดและไม่รอบเต็ม
-  while(!isWorkday(cur)){cur.setDate(cur.getDate()+1);}
   var safety2=0;
   while(isFullDate(cur,isSlow)&&safety2<30){cur.setDate(cur.getDate()+1);while(!isWorkday(cur))cur.setDate(cur.getDate()+1);safety2++;}
 
@@ -2662,10 +2645,9 @@ function recalc(){
   if(stickyTotal) stickyTotal.textContent='💰 '+totalAmt+' บาท';
   if(stickyBtn){if(sub>0){stickyBtn.classList.add('active');}else{stickyBtn.classList.remove('active');}}
   var dTxt,dSub,dHtml=false;
-  var delDays2=hasSlow?7:((hasPC||giftHasPC2)?3:(hasPrint?2:7));
   if(!hasPrint&&!hasSlow&&!hasPC&&!giftHasPC2){dTxt='กรุณาเลือกสินค้าก่อน';dSub='ระยะเวลาจะแสดงหลังเลือกรายการ';}
-  else if(shipMethod==='msg'){dTxt='🛵 เรียกแมสมารับได้ในวันที่:<br>'+addDaysNoSunday(delDays2,hasSlow);dSub='';dHtml=true;}
-  else{dTxt='📅 จัดส่งสินค้า: '+addDaysNoSunday(delDays2,hasSlow);dSub='';}
+  else if(shipMethod==='msg'){dTxt='🛵 เรียกแมสมารับได้ในวันที่:<br>'+addDaysNoSunday(0,hasSlow);dSub='';dHtml=true;}
+  else{dTxt='📅 จัดส่งสินค้า: '+addDaysNoSunday(0,hasSlow);dSub='';}
   var delTxtEl=document.getElementById('del-txt');
   var delSubEl=document.getElementById('del-sub');
   if(delTxtEl){if(dHtml)delTxtEl.innerHTML=dTxt;else delTxtEl.textContent=dTxt;}
@@ -2674,20 +2656,19 @@ function recalc(){
   if(delSubEl) delSubEl.textContent=dSub;
   // อัป sticky date
   var stickyDate=document.getElementById('sticky-date');
-  if(stickyDate) stickyDate.textContent=hasPrint||hasSlow||hasPC||giftHasPC2?((shipMethod==='msg'?'🛵 เรียกแมสมารับได้ในวันที่: ':'📅 จัดส่งสินค้า: ')+addDaysNoSunday(delDays2,hasSlow)):'📅 เลือกสินค้าก่อนนะคะ';
+  if(stickyDate) stickyDate.textContent=hasPrint||hasSlow||hasPC||giftHasPC2?((shipMethod==='msg'?'🛵 เรียกแมสมารับได้ในวันที่: ':'📅 จัดส่งสินค้า: ')+addDaysNoSunday(0,hasSlow)):'📅 เลือกสินค้าก่อนนะคะ';
   if(typeof calcDelivery==='function') calcDelivery();
-  // คำนวณ deliveryDate สำหรับ banner
+  // คำนวณ deliveryDate สำหรับ banner — ไม่มีการบวกวันผลิตคงที่แล้ว
   var _delDate=null;
   try{
-    var _delDays2=hasSlow?7:((hasPC||giftHasPC2)?3:(hasPrint?2:0));
-    if(_delDays2>0){
+    if(hasPrint||hasSlow||hasPC||giftHasPC2){
       var _base=new Date();
       var _now2=new Date();
       if(_now2.getHours()>=20)_base.setDate(_base.getDate()+1);
       while(!isWorkday(_base))_base.setDate(_base.getDate()+1);
-      var _cnt=0;var _d=new Date(_base);
-      while(_cnt<_delDays2){_d.setDate(_d.getDate()+1);if(isWorkday(_d))_cnt++;}
-      while(!isWorkday(_d))_d.setDate(_d.getDate()+1);
+      var _d=new Date(_base);
+      var _safety3=0;
+      while(isFullDate(_d,hasSlow)&&_safety3<30){_d.setDate(_d.getDate()+1);while(!isWorkday(_d))_d.setDate(_d.getDate()+1);_safety3++;}
       _delDate=_d;
     }
   }catch(e){}
