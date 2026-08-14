@@ -1680,8 +1680,8 @@ function setIdFrame(i,v){idItems[i].frame=v;renderID();}
 function addIdItem(){idItems.push({itemIdx:null,coat:'ไม่เคลือบ',frame:'กรอบขาว',qty:0});renderID();}
 function rmIdItem(i){idItems.splice(i,1);renderID();}
 // std handlers now inline in renderStdCard
-function setCustomW(i,v){var u=customItems[i].unit||'cm';var val=+v;customItems[i].w=(!val||val<=0)?0:(u==='inch'?+(val*2.54).toFixed(2):val);renderCustom();}
-function setCustomH(i,v){var u=customItems[i].unit||'cm';var val=+v;customItems[i].h=(!val||val<=0)?0:(u==='inch'?+(val*2.54).toFixed(2):val);renderCustom();}
+function setCustomW(i,v){var u=customItems[i].unit||'cm';var val=+v;if(val>0){var cm=(u==='inch'?val*2.54:val);if(cm>21)cm=21;customItems[i].w=+cm.toFixed(2);}else{customItems[i].w=0;}renderCustom();}
+function setCustomH(i,v){var u=customItems[i].unit||'cm';var val=+v;if(val>0){var cm=(u==='inch'?val*2.54:val);if(cm>29.7)cm=29.7;customItems[i].h=+cm.toFixed(2);}else{customItems[i].h=0;}renderCustom();}
 function setCustomUnit(i,v){customItems[i].unit=v;renderCustom();}
 function setCustomCoat(i,v){customItems[i].coat=v;if(v!=='ไม่เคลือบ'&&customItems[i].qty>0&&customItems[i].qty<10)customItems[i].qty=10;renderCustom();}
 function setCustomQty(i,v){v=Math.round(+v)||0;customItems[i].qty=v>0?(customItems[i].coat!=='ไม่เคลือบ'?Math.max(10,v):v):0;renderCustom();}
