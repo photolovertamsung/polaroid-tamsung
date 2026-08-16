@@ -373,7 +373,7 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
       <div style="margin-top:8px;"></div>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <img src="https://i.ibb.co/cjGt6V3/image.png" style="width:50%;border-radius:8px;display:block;cursor:pointer;" onclick="openLightbox(this.src)" alt="ลำดับการส่งรูป">
-        <img src="https://i.ibb.co/twFHDZ0T/Untitled-1.png" style="width:50%;border-radius:8px;display:block;cursor:pointer;" onclick="openLightbox(this.src)" alt="สติ๊กเกอร์ลายร้าน">
+        <img src="https://i.ibb.co/39qp3XrC/2.png" style="width:50%;border-radius:8px;display:block;cursor:pointer;" onclick="openLightbox(this.src)" alt="สติ๊กเกอร์ลายร้าน">
       </div>
       <div class="info-box">เซ็ตนี้ประกอบด้วย<br>1. มินิโฟโต้บูธ ×1 ชิ้น<br>2. ไอดี 1 นิ้ว ×1 ใบ<br>3. ไอดี 1.5 นิ้ว ×1 ใบ<br>4. รูป 2x3 นิ้ว ×1 ใบ<br>5. สติ๊กเกอร์ 5x5 cm ×1 แผ่น</div>
       <div id="mini-rows"></div>
@@ -583,6 +583,21 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
     <button class="add-btn" onclick="dc100Items.push({sizeIdx:null,customCm:'',coat:'เคลือบใสเงา',qty:0});renderDiecut()">+ เพิ่มสินค้า</button>
     </div><!-- /acc-body-dc100 -->
   </div><!-- /section dc100 -->
+
+  <div class="section">
+    <div class="print-acc-hd" onclick="toggleDiecutAcc('stamp')" id="acc-hd-stamp">
+      <div><div class="print-acc-title">📮 กรอบแสตมป์</div><div class="print-acc-sub">กรอบสำเร็จรูปของร้าน • 3 cm ขึ้นไป</div></div>
+      <span class="print-acc-arrow">▼</span>
+    </div>
+    <div class="print-acc-body" id="acc-body-stamp">
+      <div class="info-box">เป็นกรอบขอบหยักแบบแสตมป์สำเร็จรูปของร้าน ลูกค้าไม่ต้องเตรียมไฟล์ตัดชิ้นเอง เลือกขนาดและเคลือบได้เลยค่ะ</div>
+      <div style="margin-bottom:12px;">
+        <img src="https://i.ibb.co/gLgNmbs6/image.png" style="width:100%;border-radius:8px;display:block;cursor:pointer;" onclick="openLightbox(this.src)" alt="ตัวอย่างกรอบแสตมป์">
+      </div>
+      <div id="stamp-rows"></div>
+      <button class="add-btn" onclick="stampItems.push({sizeIdx:null,coat:'เคลือบใสเงา',qty:0});renderDiecut()">+ เพิ่มสินค้า</button>
+    </div><!-- /acc-body-stamp -->
+  </div><!-- /section stamp -->
 
   <div class="section">
     <div class="print-acc-hd" onclick="toggleDiecutAcc('stkgroup')" id="acc-hd-stkgroup">
@@ -1129,10 +1144,14 @@ var DC50=[
   {size:'A7',clear:10,special:15},
   {size:'A6',clear:15,special:20},
   {size:'A5',clear:25,special:30},
-  {size:'A4',clear:40,special:50}
+  {size:'A4',clear:40,special:50},
+  {size:'5x5 cm',clear:40,special:50,pack:20,noMix:true},
+  {size:'8x8 cm',clear:40,special:50,pack:6,noMix:true}
 ];
 var DC100_CLEAR=40,DC100_SPECIAL=50;
 var DC100_SIZES=['1.5 cm','2 cm','2.5 cm','3 cm','3.5 cm','4 cm','5 cm','6 cm','7 cm','8 cm','9 cm','10 cm','อื่นๆ'];
+var STAMP_SIZES=['3 cm','3.5 cm','4 cm','5 cm','6 cm','7 cm','8 cm','9 cm','10 cm'];
+var STAMP_IMG='https://i.ibb.co/gLgNmbs6/image.png';
 var PSTK_YADOM_TYPES=[
   {label:'สติ๊กเกอร์หงส์ไทย 25 กรัม',pack:6,clear:40,special:50},
   {label:'สติ๊กเกอร์หงส์ไทย 40 กรัม',pack:4,clear:40,special:50},
@@ -1166,6 +1185,17 @@ function dc100PerSheet(cm){
 function dc100Sheets(item){
   var cm=dc100GetCm(item);
   var perSheet=dc100PerSheet(cm);
+  if(!perSheet||!item.qty)return 0;
+  return Math.ceil(item.qty/perSheet);
+}
+function stampGetCm(item){
+  if(item.sizeIdx==null||item.sizeIdx==='')return 0;
+  return parseFloat(STAMP_SIZES[item.sizeIdx])||0;
+}
+function stampPerSheet(cm){return dc100PerSheet(cm);}
+function stampSheets(item){
+  var cm=stampGetCm(item);
+  var perSheet=stampPerSheet(cm);
   if(!perSheet||!item.qty)return 0;
   return Math.ceil(item.qty/perSheet);
 }
@@ -1204,6 +1234,7 @@ function miniStkLabel(t){return t==='ออกแบบเอง'?'สตก.ล
 var kdItems=[{coat:'เคลือบใสเงา',qty:0}];
 var dc50Items=[{sizeIdx:null,coat:'เคลือบใสเงา',sheets:0}];
 var dc100Items=[{sizeIdx:null,customCm:'',coat:'เคลือบใสเงา',qty:0}];
+var stampItems=[{sizeIdx:null,coat:'เคลือบใสเงา',qty:0}];
 var pstkYadom={typeIdx:0,coat:'เคลือบใสเงา',qty:0};
 var pstkBox={typeIdx:0,coat:'เคลือบใสเงา',qty:0};
 var pstkCard={typeIdx:0,coat:'เคลือบใสเงา',qty:0};
@@ -1507,6 +1538,7 @@ var GSEARCH_PRODUCTS=[
   {name:'พวงกุญแจ Die-cut',tab:'extra',accFn:'toggleExtraAcc',accKey:'kd',aliases:['พวงกุญแจ','พวงกุญแจสตก','พวงกุญแจไดคัท']},
   {name:'Die-cut 50%',tab:'diecut',accFn:'toggleDiecutAcc',accKey:'dc50',aliases:['สตกไดคัท50','สตกไดคัต50','ไดคัท50','ไดคัต50','die cut 50']},
   {name:'Die-cut 100% A4',tab:'diecut',accFn:'toggleDiecutAcc',accKey:'dc100',aliases:['สตกไดคัท100','สตกไดคัต100','ไดคัท100','ไดคัต100','die cut 100']},
+  {name:'กรอบแสตมป์',tab:'diecut',accFn:'toggleDiecutAcc',accKey:'stamp',aliases:['สตกแสตมป์','สติ๊กเกอร์แสตมป์','กรอบแสตมป์','stamp','แสตมป์']},
   {name:'สตก.ยาดม',tab:'diecut',accFn:'toggleDiecutAcc',accKey:'pstkyadom',aliases:['หงส์ไทย','โป๊ยเซียน','ยาดม','สติกเกอร์หงส์ไทย','สติกเกอร์ยาดม','แปะสินค้า']},
   {name:'สตก.แปะกล่องเหล็ก',tab:'diecut',accFn:'toggleDiecutAcc',accKey:'pstkbox',aliases:['กล่องเหล็ก','สตกกล่องเหล็ก','แปะสินค้า']},
   {name:'สตก.ติดบัตร BTS/MRT',tab:'diecut',accFn:'toggleDiecutAcc',accKey:'pstkcard',aliases:['บัตรบีทีเอส','บัตรเอ็มอาร์ที','BTS','MRT','สติกเกอร์ติดบัตร','แปะบัตร','บัตรรถไฟฟ้า','แปะสินค้า']}
@@ -1724,6 +1756,10 @@ function setDc100Coat(i,v){dc100Items[i].coat=v;renderDiecut();}
 function setDc100CustomCm(i,v){dc100Items[i].customCm=v;renderDiecut();}
 function setDc100Qty(i,v){v=Math.round(+v)||0;dc100Items[i].qty=v>0?v:0;renderDiecut();}
 function rmDc100(i){dc100Items.splice(i,1);renderDiecut();}
+function setStampSize(i,v){stampItems[i].sizeIdx=+v;renderDiecut();}
+function setStampCoat(i,v){stampItems[i].coat=v;renderDiecut();}
+function setStampQty(i,v){v=Math.round(+v)||0;stampItems[i].qty=v>0?v:0;renderDiecut();}
+function rmStamp(i){stampItems.splice(i,1);renderDiecut();}
 function setPstkYadomType(v){pstkYadom.typeIdx=+v;renderDiecut();}
 function setPstkYadomCoat(v){pstkYadom.coat=v;renderDiecut();}
 function setPstkYadomQty(v){v=Math.round(+v)||0;pstkYadom.qty=v>0?v:0;renderDiecut();}
@@ -2046,16 +2082,19 @@ function renderDiecut(){
     var s=dc50Items[i];
     var hasSize=s.sizeIdx!=null&&s.sizeIdx!=='';
     var sz=hasSize?DC50[s.sizeIdx]:null;
+    var isPack=hasSize&&!!sz.pack;
     var isSpec=SPECIAL.indexOf(s.coat)>=0;
     var unitP=hasSize?(isSpec?sz.special:sz.clear):0;
     var price=unitP*s.sheets;
     var sOpts='<option value="" disabled'+(hasSize?'':' selected')+'>-- เลือกขนาด --</option>';
-    for(var k=0;k<DC50.length;k++)sOpts+='<option value="'+k+'"'+(s.sizeIdx===k?' selected':'')+'>'+DC50[k].size+'</option>';
+    for(var k=0;k<DC50.length;k++)sOpts+='<option value="'+k+'"'+(s.sizeIdx===k?' selected':'')+'>'+DC50[k].size+(DC50[k].pack?' (ชุดละ '+DC50[k].pack+' ชิ้น)':'')+'</option>';
     var cOpts='<option value="เคลือบใสเงา"'+(s.coat==='เคลือบใสเงา'?' selected':'')+'>เคลือบใสเงา</option>';
     for(var k=0;k<SPECIAL.length;k++)cOpts+='<option value="'+SPECIAL[k]+'"'+(s.coat===SPECIAL[k]?' selected':'')+'>'+SPECIAL[k]+'</option>';
-    var priceTxt=hasSize?('ราคา '+unitP+' ฿/แผ่น'):'เลือกขนาดเพื่อดูราคา';
+    var unitLbl=isPack?'ชุด':'แผ่น';
+    var priceTxt=hasSize?('ราคา '+unitP+' ฿/'+unitLbl):'เลือกขนาดเพื่อดูราคา';
+    var packNote=isPack?'<div class="i-sub" style="color:#9d174d;margin-top:4px;">📦 ได้ '+sz.pack+' ชิ้น/ชุด • ⚠️ ไม่สามารถคละลายได้ ต้องสั่งลายเดียวกันทั้งชุด</div>':'';
     var row=document.createElement('div');row.className='item-row';
-    row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">Die-cut 50%</div>'+(dc50Items.length>1?'<button class="rm-btn" onclick="rmDc50('+i+')">ลบ</button>':'')+'</div><select onchange="setDc50Size('+i+',this.value)" style="margin-bottom:4px;">'+sOpts+'</select><select onchange="setDc50Coat('+i+',this.value)" '+(hasSize?'':'disabled')+'>'+cOpts+'</select><div class="i-sub" style="color:#1a1a1a;font-weight:600;">'+priceTxt+'</div><div class="qty-row" style="background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:10px 12px;margin-top:6px;"><span class="qty-lbl" style="color:#0d7a63;font-weight:700;font-size:13px;">จำนวนแผ่นที่ต้องการ</span><input class="qty-inp" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" value="'+s.sheets+'" onchange="setDc50Sheets('+i+',this.value)" '+(hasSize?'':'disabled placeholder="เลือกขนาดก่อน"')+' style="width:74px;font-size:16px;font-weight:700;text-align:center;border:2px solid #5eead4;background:#fff;"><span class="qty-lbl" style="color:#0d7a63;font-weight:700;">แผ่น</span></div></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
+    row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">Die-cut 50%</div>'+(dc50Items.length>1?'<button class="rm-btn" onclick="rmDc50('+i+')">ลบ</button>':'')+'</div><select onchange="setDc50Size('+i+',this.value)" style="margin-bottom:4px;">'+sOpts+'</select><select onchange="setDc50Coat('+i+',this.value)" '+(hasSize?'':'disabled')+'>'+cOpts+'</select><div class="i-sub" style="color:#1a1a1a;font-weight:600;">'+priceTxt+'</div>'+packNote+'<div class="qty-row" style="background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:10px 12px;margin-top:6px;"><span class="qty-lbl" style="color:#0d7a63;font-weight:700;font-size:13px;">จำนวน'+unitLbl+'ที่ต้องการ</span><input class="qty-inp" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="99" value="'+s.sheets+'" onchange="setDc50Sheets('+i+',this.value)" '+(hasSize?'':'disabled placeholder="เลือกขนาดก่อน"')+' style="width:74px;font-size:16px;font-weight:700;text-align:center;border:2px solid #5eead4;background:#fff;"><span class="qty-lbl" style="color:#0d7a63;font-weight:700;">'+unitLbl+'</span></div></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
     c50.appendChild(row);
   }
   var c100=document.getElementById('dc100-rows');c100.innerHTML='';
@@ -2082,6 +2121,32 @@ function renderDiecut(){
     var row=document.createElement('div');row.className='item-row';
     row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">Die-cut 100% A4</div>'+(dc100Items.length>1?'<button class="rm-btn" onclick="rmDc100('+i+')">ลบ</button>':'')+'</div><select onchange="setDc100Size('+i+',this.value)" style="margin-bottom:4px;">'+szOpts+'</select>'+customInput+'<select onchange="setDc100Coat('+i+',this.value)" style="margin-top:4px;">'+cOpts+'</select><div class="qty-row" style="background:#f0fdfa;border:2px solid #5eead4;border-radius:10px;padding:10px 12px;margin-top:6px;"><span class="qty-lbl" style="color:#0d7a63;font-weight:700;font-size:13px;">แจ้งจำนวนชิ้นที่ต้องการ</span><input class="qty-inp" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="9999" value="'+s.qty+'" onchange="setDc100Qty('+i+',this.value)" style="width:74px;font-size:16px;font-weight:700;text-align:center;border:2px solid #5eead4;background:#fff;"><span class="qty-lbl" style="color:#0d7a63;font-weight:700;">ชิ้น</span></div>'+breakdown+'<div class="i-sub">คละได้ 2 ลาย/แผ่น</div></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
     c100.appendChild(row);
+  }
+  var cStamp=document.getElementById('stamp-rows');
+  if(cStamp){
+    cStamp.innerHTML='';
+    for(var i=0;i<stampItems.length;i++){
+      var s=stampItems[i];
+      var isSpec=SPECIAL.indexOf(s.coat)>=0;
+      var unitP=isSpec?DC100_SPECIAL:DC100_CLEAR;
+      var cm=s.sizeIdx!=null?parseFloat(STAMP_SIZES[s.sizeIdx]):0;
+      var perSheet=stampPerSheet(cm);
+      var sheets=stampSheets(s);
+      var price=unitP*sheets;
+      var szOpts='<option value="" disabled'+(s.sizeIdx==null?' selected':'')+'>-- เลือกขนาด --</option>';
+      for(var k=0;k<STAMP_SIZES.length;k++)szOpts+='<option value="'+k+'"'+(s.sizeIdx===k?' selected':'')+'>'+STAMP_SIZES[k]+'</option>';
+      var cOpts='<option value="เคลือบใสเงา"'+(s.coat==='เคลือบใสเงา'?' selected':'')+'>เคลือบใสเงา ('+DC100_CLEAR+' ฿/แผ่น)</option>';
+      for(var k=0;k<SPECIAL.length;k++)cOpts+='<option value="'+SPECIAL[k]+'"'+(s.coat===SPECIAL[k]?' selected':'')+'>'+SPECIAL[k]+' ('+DC100_SPECIAL+' ฿/แผ่น)</option>';
+      var breakdown='';
+      if(cm>0&&perSheet>0){
+        breakdown='<div class="i-sub" style="margin-top:6px;line-height:1.7;">ขนาด '+cm+' cm ได้ <b>'+perSheet+' ชิ้น/แผ่น</b><br>เคลือบแบบ'+s.coat+' แผ่นละ '+unitP+' บาท'+(s.qty>0&&sheets>0?'<br>ใช้ทั้งหมด <b>'+sheets+' แผ่น</b> = '+(unitP*sheets).toFixed(2)+' บาท':'')+'</div>';
+      } else if(cm>0&&perSheet<=0){
+        breakdown='<span class="warn" style="display:block;margin-top:6px;">⚠️ ไม่สามารถคำนวณขนาดนี้ได้ ลองใหม่อีกครั้งนะคะ</span>';
+      }
+      var row=document.createElement('div');row.className='item-row';
+      row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner"><div style="display:flex;justify-content:space-between;"><div class="i-name">กรอบแสตมป์</div>'+(stampItems.length>1?'<button class="rm-btn" onclick="rmStamp('+i+')">ลบ</button>':'')+'</div><select onchange="setStampSize('+i+',this.value)" style="margin-bottom:4px;">'+szOpts+'</select><select onchange="setStampCoat('+i+',this.value)" style="margin-top:4px;">'+cOpts+'</select><div class="qty-row" style="background:#fdf2f8;border:2px solid #f6b8ce;border-radius:10px;padding:10px 12px;margin-top:6px;"><span class="qty-lbl" style="color:#9d174d;font-weight:700;font-size:13px;">แจ้งจำนวนชิ้นที่ต้องการ</span><input class="qty-inp" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="9999" value="'+s.qty+'" onchange="setStampQty('+i+',this.value)" style="width:74px;font-size:16px;font-weight:700;text-align:center;border:2px solid #f6b8ce;background:#fff;"><span class="qty-lbl" style="color:#9d174d;font-weight:700;">ชิ้น</span></div>'+breakdown+'<div class="i-sub">📮 กรอบสำเร็จรูปของร้าน ไม่ต้องเตรียมไฟล์ตัดชิ้นเอง • คละได้ 2 ลาย/แผ่น</div></div><span class="p-badge'+(price>0?' on':'')+'">'+( price>0?price.toFixed(2)+' ฿':'-')+'</span>';
+      cStamp.appendChild(row);
+    }
   }
   renderPstkTyped('pstkyadom-rows',pstkYadom,PSTK_YADOM_TYPES,'setPstkYadomType','setPstkYadomCoat','setPstkYadomQty');
   renderPstkTyped('pstkbox-rows',pstkBox,PSTK_BOX_TYPES,'setPstkBoxType','setPstkBoxCoat','setPstkBoxQty');
@@ -2609,6 +2674,7 @@ function recalc(){
   for(var i=0;i<kdItems.length;i++){if(kdItems[i].qty>0){sub+=(KD_PRICE+(kdItems[i].backing?3:0)+(SPECIAL.indexOf(kdItems[i].coat)>=0?KD_COAT:0))*kdItems[i].qty;hasSlow=true;}}
   for(var i=0;i<dc50Items.length;i++){if(dc50Items[i].sheets>0&&dc50Items[i].sizeIdx!=null){var sz=DC50[dc50Items[i].sizeIdx];sub+=(SPECIAL.indexOf(dc50Items[i].coat)>=0?sz.special:sz.clear)*dc50Items[i].sheets;hasSlow=true;}}
   for(var i=0;i<dc100Items.length;i++){var _dcSh=dc100Sheets(dc100Items[i]);if(_dcSh>0){sub+=(SPECIAL.indexOf(dc100Items[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR)*_dcSh;hasSlow=true;}}
+  for(var i=0;i<stampItems.length;i++){var _stSh=stampSheets(stampItems[i]);if(_stSh>0){sub+=(SPECIAL.indexOf(stampItems[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR)*_stSh;hasSlow=true;}}
   if(pstkYadom.qty>0){var t=PSTK_YADOM_TYPES[pstkYadom.typeIdx];sub+=(SPECIAL.indexOf(pstkYadom.coat)>=0?t.special:t.clear)*pstkYadom.qty;hasSlow=true;}
   if(pstkBox.qty>0){var t=PSTK_BOX_TYPES[pstkBox.typeIdx];sub+=(SPECIAL.indexOf(pstkBox.coat)>=0?t.special:t.clear)*pstkBox.qty;hasSlow=true;}
   if(pstkCard.qty>0){var t=PSTK_CARD_TYPES[pstkCard.typeIdx];sub+=(SPECIAL.indexOf(pstkCard.coat)>=0?t.special:t.clear)*pstkCard.qty;hasSlow=true;}
@@ -2698,9 +2764,10 @@ function renderSummary(){
   // KD
   for(var i=0;i<kdItems.length;i++){if(kdItems[i].qty>0){var kdUnit=KD_PRICE+(kdItems[i].backing?3:0)+(SPECIAL.indexOf(kdItems[i].coat)>=0?KD_COAT:0);var p=kdUnit*kdItems[i].qty;var kdDetail=kdItems[i].coat+(kdItems[i].backing?' + กระดาษรองหลัง':'')+' × '+kdItems[i].qty+' ชิ้น';items.push({name:'พวงกุญแจ Die-cut',detail:kdDetail,price:p});sub+=p;}}
   // DC50
-  for(var i=0;i<dc50Items.length;i++){if(dc50Items[i].sheets>0&&dc50Items[i].sizeIdx!=null){var sz=DC50[dc50Items[i].sizeIdx];var u=SPECIAL.indexOf(dc50Items[i].coat)>=0?sz.special:sz.clear;var p=u*dc50Items[i].sheets;items.push({name:'Die-cut 50% '+sz.size,detail:dc50Items[i].coat+' × '+dc50Items[i].sheets+' แผ่น',price:p});sub+=p;}}
+  for(var i=0;i<dc50Items.length;i++){if(dc50Items[i].sheets>0&&dc50Items[i].sizeIdx!=null){var sz=DC50[dc50Items[i].sizeIdx];var u=SPECIAL.indexOf(dc50Items[i].coat)>=0?sz.special:sz.clear;var p=u*dc50Items[i].sheets;var dc50Unit=sz.pack?'ชุด':'แผ่น';items.push({name:'Die-cut 50% '+sz.size,detail:dc50Items[i].coat+' × '+dc50Items[i].sheets+' '+dc50Unit,price:p});sub+=p;}}
   // DC100
   for(var i=0;i<dc100Items.length;i++){var _dcSh2=dc100Sheets(dc100Items[i]);if(_dcSh2>0){var u=SPECIAL.indexOf(dc100Items[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR;var p=u*_dcSh2;var szLabel=dc100Items[i].sizeIdx!=null?(' ขนาด '+(DC100_SIZES[dc100Items[i].sizeIdx]==='อื่นๆ'?(dc100Items[i].customCm+' cm'):DC100_SIZES[dc100Items[i].sizeIdx])):'';items.push({name:'Die-cut 100% A4'+szLabel,detail:dc100Items[i].coat+' × '+_dcSh2+' แผ่น ('+dc100Items[i].qty+' ชิ้น)',price:p});sub+=p;}}
+  for(var i=0;i<stampItems.length;i++){var _stSh2=stampSheets(stampItems[i]);if(_stSh2>0){var u=SPECIAL.indexOf(stampItems[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR;var p=u*_stSh2;var stSzLabel=stampItems[i].sizeIdx!=null?(' ขนาด '+STAMP_SIZES[stampItems[i].sizeIdx]):'';items.push({name:'กรอบแสตมป์'+stSzLabel,detail:stampItems[i].coat+' × '+_stSh2+' แผ่น ('+stampItems[i].qty+' ชิ้น)',price:p});sub+=p;}}
   // Prodstk
   if(pstkYadom.qty>0){var t=PSTK_YADOM_TYPES[pstkYadom.typeIdx];var u=SPECIAL.indexOf(pstkYadom.coat)>=0?t.special:t.clear;var p=u*pstkYadom.qty;items.push({name:t.label,detail:pstkYadom.coat+' × '+pstkYadom.qty+' ชุด ('+t.pack+' ชิ้น/ชุด)',price:p});sub+=p;}
   if(pstkBox.qty>0){var t=PSTK_BOX_TYPES[pstkBox.typeIdx];var u=SPECIAL.indexOf(pstkBox.coat)>=0?t.special:t.clear;var p=u*pstkBox.qty;items.push({name:t.label,detail:pstkBox.coat+' × '+pstkBox.qty+' ชุด ('+t.pack+' ชิ้น/ชุด)',price:p});sub+=p;}
@@ -2808,8 +2875,9 @@ function copyOrder(){
   for(var i=0;i<kpItems.length;i++){if(kpItems[i].qty<=0)continue;var u=KP_BASE+(kpItems[i].coat!=='ไม่เคลือบ'?KP_COAT:0);var p=u*kpItems[i].qty;kpL.push('• พวงกุญแจรูป | '+kpItems[i].coat+' x'+kpItems[i].qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
   for(var i=0;i<miniItems.length;i++){if(miniItems[i].qty<=0)continue;var p=MINI_PRICE*miniItems[i].qty;miniL.push('• SET MINI | '+miniStkLabel(miniItems[i].stkType)+' x'+miniItems[i].qty+' เซ็ต = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
   for(var i=0;i<kdItems.length;i++){if(kdItems[i].qty<=0)continue;var kdU=KD_PRICE+(kdItems[i].backing?3:0)+(SPECIAL.indexOf(kdItems[i].coat)>=0?KD_COAT:0);var p=kdU*kdItems[i].qty;var kdBackStr=kdItems[i].backing?' + กระดาษรองหลัง':'';kdL.push('• พวงกุญแจ Die-cut | '+kdItems[i].coat+kdBackStr+' x'+kdItems[i].qty+' = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
-  for(var i=0;i<dc50Items.length;i++){if(dc50Items[i].sheets<=0||dc50Items[i].sizeIdx==null)continue;var sz=DC50[dc50Items[i].sizeIdx];var u=SPECIAL.indexOf(dc50Items[i].coat)>=0?sz.special:sz.clear;var p=u*dc50Items[i].sheets;dc50L.push('• Die-cut 50% '+sz.size+' | '+dc50Items[i].coat+' x'+dc50Items[i].sheets+'แผ่น = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
+  for(var i=0;i<dc50Items.length;i++){if(dc50Items[i].sheets<=0||dc50Items[i].sizeIdx==null)continue;var sz=DC50[dc50Items[i].sizeIdx];var u=SPECIAL.indexOf(dc50Items[i].coat)>=0?sz.special:sz.clear;var p=u*dc50Items[i].sheets;var dc50Unit2=sz.pack?'ชุด':'แผ่น';var dc50PackInfo=sz.pack?' ('+(sz.pack*dc50Items[i].sheets)+'ชิ้น)':'';dc50L.push('• Die-cut 50% '+sz.size+' | '+dc50Items[i].coat+' x'+dc50Items[i].sheets+dc50Unit2+dc50PackInfo+' = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<dc100Items.length;i++){var _dcSh3=dc100Sheets(dc100Items[i]);if(_dcSh3<=0)continue;var u=SPECIAL.indexOf(dc100Items[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR;var p=u*_dcSh3;var szLbl=dc100Items[i].sizeIdx!=null?' ขนาด '+(DC100_SIZES[dc100Items[i].sizeIdx]==='อื่นๆ'?(dc100Items[i].customCm+' cm'):DC100_SIZES[dc100Items[i].sizeIdx]):'';var _dcPerSheet3=dc100PerSheet(dc100GetCm(dc100Items[i]));var _dcActualQty3=_dcPerSheet3*_dcSh3;dc100L.push('• Die-cut 100% A4'+szLbl+' | '+dc100Items[i].coat+' x'+_dcSh3+'แผ่น ('+_dcActualQty3+'ชิ้น) = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
+  for(var i=0;i<stampItems.length;i++){var _stSh3=stampSheets(stampItems[i]);if(_stSh3<=0)continue;var u=SPECIAL.indexOf(stampItems[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR;var p=u*_stSh3;var stSzLbl=stampItems[i].sizeIdx!=null?' ขนาด '+STAMP_SIZES[stampItems[i].sizeIdx]:'';var _stPerSheet3=stampPerSheet(stampGetCm(stampItems[i]));var _stActualQty3=_stPerSheet3*_stSh3;dc100L.push('• กรอบแสตมป์'+stSzLbl+' | '+stampItems[i].coat+' x'+_stSh3+'แผ่น ('+_stActualQty3+'ชิ้น) = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   if(pstkYadom.qty>0){var t=PSTK_YADOM_TYPES[pstkYadom.typeIdx];var u=SPECIAL.indexOf(pstkYadom.coat)>=0?t.special:t.clear;var p=u*pstkYadom.qty;prodstkL.push('• '+t.label+' | '+pstkYadom.coat+' x'+pstkYadom.qty+'ชุด ('+t.pack+'ชิ้น/ชุด) = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   if(pstkBox.qty>0){var t=PSTK_BOX_TYPES[pstkBox.typeIdx];var u=SPECIAL.indexOf(pstkBox.coat)>=0?t.special:t.clear;var p=u*pstkBox.qty;prodstkL.push('• '+t.label+' | '+pstkBox.coat+' x'+pstkBox.qty+'ชุด ('+t.pack+'ชิ้น/ชุด) = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   if(pstkCard.qty>0){var t=PSTK_CARD_TYPES[pstkCard.typeIdx];var u=SPECIAL.indexOf(pstkCard.coat)>=0?t.special:t.clear;var p=u*pstkCard.qty;prodstkL.push('• '+t.label+' | '+pstkCard.coat+' x'+pstkCard.qty+'ชุด ('+t.pack+'ชิ้น/ชุด) = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
@@ -2913,6 +2981,7 @@ function doResetOrder(){
   miniItems=[{stkType:'ลายร้าน',qty:0}];
   dc50Items=[{sizeIdx:null,coat:'เคลือบใสเงา',sheets:0}];
   dc100Items=[{sizeIdx:null,customCm:'',coat:'เคลือบใสเงา',qty:0}];
+  stampItems=[{sizeIdx:null,coat:'เคลือบใสเงา',qty:0}];
   pstkYadom={typeIdx:0,coat:'เคลือบใสเงา',qty:0};
   pstkBox={typeIdx:0,coat:'เคลือบใสเงา',qty:0};
   pstkCard={typeIdx:0,coat:'เคลือบใสเงา',qty:0};
