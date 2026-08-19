@@ -1072,7 +1072,7 @@ var STD_ITEMS=[
   {label:'รูปอัด 3x4 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true,matchCm:[7.62,10.16]},
   {label:'รูปอัด 4x4 นิ้ว',base:4,coat:4,hasFrame:true,matchCm:[10.16,10.16]},
   {label:'รูปอัด 3.5x5 นิ้ว',base:3,coat:6,twoSide:6,twoSideCoat:9,hasFrame:true,matchCm:[8.89,12.7]},
-  {label:'รูปอัด 4x6 นิ้ว',base:5,coat:10,twoSide:10,twoSideCoat:15,hasFrame:true,matchCm:[10.16,15.24]},
+  {label:'รูปอัด 4x6 นิ้ว',base:5,coat:5,twoSide:10,twoSideCoat:10,hasFrame:true,matchCm:[10.16,15.24]},
   {label:'รูปอัด 5x7 นิ้ว',base:10,coat:20,matchCm:[12.7,17.78]},
   {label:'รูปอัด 6x8 นิ้ว',base:20,coat:35,matchCm:[15.24,20.32]},
   {label:'รูปอัด A5',base:20,coat:35,matchCm:[14.8,21]},
@@ -2656,9 +2656,9 @@ function renderGift(){
 function recalc(){
   var sub=0,hasPrint=false,hasSlow=false,hasPC=false;
   for(var i=0;i<idItems.length;i++){var s=idItems[i];var item=s.itemIdx!=null?ID_ITEMS[s.itemIdx]:null;if(item&&s.qty>0){sub+=(item.base+(s.coat!=='ไม่เคลือบ'?item.coat:0))*s.qty;hasPrint=true;}}
-  for(var i=0;i<selectedStdIdx.length;i++){var s=selectedStdIdx[i];var item=STD_ITEMS[s.itemIdx];if(s.qty>0){sub+=calcStdPrice(item,s.coat,s.side,s.qty);hasPrint=true;}}
+  for(var i=0;i<selectedStdIdx.length;i++){var s=selectedStdIdx[i];var item=STD_ITEMS[s.itemIdx];if(s.qty>0){sub+=calcStdPrice(item,s.coat,s.side,s.qty);if(s.side==='แบบสองด้าน'&&item.twoSide)hasSlow=true;else hasPrint=true;}}
   for(var i=0;i<customItems.length;i++){var item=customItems[i];if(item.qty>0&&item.w>0&&item.h>0){var stdM=findStdMatch(item.w,item.h);var bp=stdM?stdM.base:calcCustom(item.w,item.h);var ca=item.coat!=='ไม่เคลือบ'?(stdM?stdM.coat:Math.max(2,+(bp*0.5).toFixed(2))):0;sub+=(bp+ca)*item.qty;hasPrint=true;}}
-  for(var i=0;i<pcItems.length;i++){if(pcItems[i].qty>0){sub+=PC_TYPES[pcItems[i].typeIdx].price*pcItems[i].qty;hasPC=true;}}
+  for(var i=0;i<pcItems.length;i++){if(pcItems[i].qty>0){sub+=PC_TYPES[pcItems[i].typeIdx].price*pcItems[i].qty;hasSlow=true;}}
   for(var i=0;i<memoItems.length;i++){if(memoItems[i].qty>0){sub+=MEMO_OPTS[memoItems[i].optIdx].price*memoItems[i].qty;hasSlow=true;}}
   for(var i=0;i<memoDcItems.length;i++){if(memoDcItems[i].qty>0){sub+=MEMO_DC_OPTS[memoDcItems[i].optIdx].price*memoDcItems[i].qty;hasSlow=true;}}
   for(var i=0;i<kpItems.length;i++){var s=kpItems[i];if(s.qty>0){sub+=(KP_BASE+(kpItems[i].coat!=='ไม่เคลือบ'?KP_COAT:0))*kpItems[i].qty;hasPrint=true;}}
@@ -2686,7 +2686,7 @@ function recalc(){
       ||(g2.kds&&g2.kds.some(function(x){return x.kdQty>0;}))
       ||(g2.dc50s&&g2.dc50s.some(function(x){return x.dc50Qty>0;}));
     var gHasPC2=g2.pcs&&g2.pcs.some(function(x){return x.pcQty>0&&x.pcCorner;});
-    if(gHasSlow2){hasSlow=true;}else if(gHasPC2){if(!hasSlow)giftHasPC2=true;}else{hasPrint=true;}
+    if(gHasSlow2||gHasPC2){hasSlow=true;}else{hasPrint=true;}
   }}
   var freeShip=(shipMethod==='post'&&sub>=500);
   var sc=shipMethod==='post'?(freeShip?0:40):0;
@@ -2812,10 +2812,11 @@ function renderSummary(){
       +'<div style="font-weight:600;color:#1a1a1a;white-space:nowrap;margin-left:12px;">'+items[i].price.toFixed(2)+' ฿</div>'
       +'</div>';
   }
-  var sc=shipMethod==='post'?40:0;
+  var freeShipSum=(shipMethod==='post'&&sub>=500);
+  var sc=shipMethod==='post'?(freeShipSum?0:40):0;
   html+='<div style="margin-top:10px;padding-top:10px;border-top:2px solid #e8e8e8;">'
     +'<div style="display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:4px;"><span>ค่าสินค้า</span><span>'+sub.toFixed(2)+' ฿</span></div>'
-    +'<div style="display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:8px;"><span>ค่าจัดส่ง</span><span>'+(shipMethod==='post'?'40.00 ฿':'จ่ายปลายทาง')+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:13px;color:#888;margin-bottom:8px;"><span>ค่าจัดส่ง</span><span>'+(shipMethod==='post'?(freeShipSum?'ฟรี! 🎉':'40.00 ฿'):'จ่ายปลายทาง')+'</span></div>'
     +'<div style="display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:#1a1a1a;"><span>รวมทั้งหมด</span><span>'+(sub+sc).toFixed(2)+' ฿</span></div>'
     +'</div>';
   itemsEl.innerHTML=html;
@@ -2866,9 +2867,9 @@ function copyOrder(){
   var lines=['📸 Polaroid_tamsung — สรุปออเดอร์','━━━━━━━━━━'],sub=0,hasPrint=false,hasSlow=false,hasPC=false,giftHasPC=false;
   var idL=[],stdL=[],custL=[],pcL=[],memoL=[],kpL=[],kdL=[],dc50L=[],dc100L=[],prodstkL=[],ssetL=[],pkgL=[],giftL=[],miniL=[];
   for(var i=0;i<idItems.length;i++){var s=idItems[i];var item=s.itemIdx!=null?ID_ITEMS[s.itemIdx]:null;if(!item||s.qty<=0)continue;var p=(item.base+(s.coat!=='ไม่เคลือบ'?item.coat:0))*s.qty;idL.push('• '+item.label+' | '+s.coat+' | '+s.frame+' x'+s.qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
-  for(var i=0;i<selectedStdIdx.length;i++){var s=selectedStdIdx[i];var item=STD_ITEMS[s.itemIdx];if(s.qty<=0)continue;var p=calcStdPrice(item,s.coat,s.side,s.qty);var opt=s.coat;if(item.hasFrame)opt+=' | '+s.frame;if(item.hasCorner)opt+=' | '+(s.corner==='ตัด'?'ตัดมุม':'ไม่ตัดมุม');if(item.twoSide)opt+=' | '+s.side;stdL.push('• '+item.label+' | '+opt+' x'+s.qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
+  for(var i=0;i<selectedStdIdx.length;i++){var s=selectedStdIdx[i];var item=STD_ITEMS[s.itemIdx];if(s.qty<=0)continue;var p=calcStdPrice(item,s.coat,s.side,s.qty);var opt=s.coat;if(item.hasFrame)opt+=' | '+s.frame;if(item.hasCorner)opt+=' | '+(s.corner==='ตัด'?'ตัดมุม':'ไม่ตัดมุม');if(item.twoSide)opt+=' | '+s.side;stdL.push('• '+item.label+' | '+opt+' x'+s.qty+' = '+p.toFixed(2)+'฿');sub+=p;if(s.side==='แบบสองด้าน'&&item.twoSide)hasSlow=true;else hasPrint=true;}
   for(var i=0;i<customItems.length;i++){var item=customItems[i];if(item.qty<=0||item.w<=0||item.h<=0)continue;var stdM=findStdMatch(item.w,item.h);var bp=stdM?stdM.base:calcCustom(item.w,item.h);var ca=item.coat!=='ไม่เคลือบ'?(stdM?stdM.coat:Math.max(2,+(bp*0.5).toFixed(2))):0;var p=(bp+ca)*item.qty;custL.push('• Custom '+item.w+'x'+item.h+'cm | '+item.coat+' x'+item.qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
-  for(var i=0;i<pcItems.length;i++){if(pcItems[i].qty<=0)continue;var p=PC_TYPES[pcItems[i].typeIdx].price*pcItems[i].qty;pcL.push('• '+PC_TYPES[pcItems[i].typeIdx].label+' | '+pcItems[i].coat+' | '+(pcItems[i].corner||'-')+' x'+pcItems[i].qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPC=true;}
+  for(var i=0;i<pcItems.length;i++){if(pcItems[i].qty<=0)continue;var p=PC_TYPES[pcItems[i].typeIdx].price*pcItems[i].qty;pcL.push('• '+PC_TYPES[pcItems[i].typeIdx].label+' | '+pcItems[i].coat+' | '+(pcItems[i].corner||'-')+' x'+pcItems[i].qty+' = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<memoItems.length;i++){if(memoItems[i].qty<=0)continue;var opt=MEMO_OPTS[memoItems[i].optIdx];var p=opt.price*memoItems[i].qty;memoL.push('• Memo Pad '+opt.sheets+'แผ่น/ก้อน x'+memoItems[i].qty+'ก้อน = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<memoDcItems.length;i++){if(memoDcItems[i].qty<=0)continue;var opt=MEMO_DC_OPTS[memoDcItems[i].optIdx];var sz=MEMO_DC_SIZES[memoDcItems[i].sizeIdx];var p=opt.price*memoDcItems[i].qty;memoL.push('• เมมโมแพดไดคัท '+sz+' '+opt.sheets+'แผ่น/ก้อน x'+memoDcItems[i].qty+'ก้อน = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<kpItems.length;i++){if(kpItems[i].qty<=0)continue;var u=KP_BASE+(kpItems[i].coat!=='ไม่เคลือบ'?KP_COAT:0);var p=u*kpItems[i].qty;kpL.push('• พวงกุญแจรูป | '+kpItems[i].coat+' x'+kpItems[i].qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
@@ -2920,8 +2921,7 @@ function copyOrder(){
       ||(g.kds&&g.kds.some(function(x){return x.kdQty>0;}))
       ||(g.dc50s&&g.dc50s.some(function(x){return x.dc50Qty>0;}));
     var gHasPC=g.pcs&&g.pcs.some(function(x){return x.pcQty>0&&x.pcCorner;});
-    if(gHasSlow){hasSlow=true;}
-    else if(gHasPC){if(!hasSlow)giftHasPC=true;}
+    if(gHasSlow||gHasPC){hasSlow=true;}
     else{hasPrint=true;}
     sub+=res.t*g.setQty;}
   if(idL.length||stdL.length||custL.length){lines.push('🖼 งานพิมพ์รูป');idL.concat(stdL).concat(custL).forEach(function(l){lines.push(l);});}
@@ -2947,7 +2947,7 @@ function copyOrder(){
   lines.push('1. โอน '+totalAmt+'฿');
   lines.push('2. แจ้งสลิป / ชื่อ / ที่อยู่ / เบอร์');
   lines.push('━━━━━━━━━━');
-  var delDays=hasSlow?7:((hasPC||giftHasPC)?3:(hasPrint?2:7));
+  var delDays=hasSlow?7:(hasPrint?2:7);
   var delDate=addDaysNoSunday(delDays,hasSlow);
   lines.push('📅 รอบจัดส่ง: '+delDate);
   lines.push('⚠️ รอบจัดส่งนี้ โอนภายในวันนี้เท่านั้น');
