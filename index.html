@@ -1477,8 +1477,7 @@ function addDaysNoSunday(days,isSticker){
   while(isFullDate(d,isSticker)&&safety<30){d.setDate(d.getDate()+1);while(!isWorkday(d))d.setDate(d.getDate()+1);safety++;}
   var dd=d.getDate(),mm=d.getMonth()+1,yy=d.getFullYear();
   var thaiMonths=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  var thaiDays=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
-  return 'วัน'+thaiDays[d.getDay()]+'ที่ '+dd+' '+thaiMonths[mm-1]+' '+(yy+543);
+  return dd+' '+thaiMonths[mm-1]+' '+(yy+543);
 }
 
 function toggleCheckDel(){
@@ -1661,10 +1660,8 @@ function calcDelivery(){
   var safety2=0;
   while(isFullDate(cur,isSlow)&&safety2<30){cur.setDate(cur.getDate()+1);while(!isWorkday(cur))cur.setDate(cur.getDate()+1);safety2++;}
 
-  var days=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
   var months=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  var dayName=days[cur.getDay()];
-  var dateStr='วัน'+dayName+'ที่ '+cur.getDate()+' '+months[cur.getMonth()]+' '+(cur.getFullYear()+543);
+  var dateStr=cur.getDate()+' '+months[cur.getMonth()]+' '+(cur.getFullYear()+543);
 
   resultDate.textContent=dateStr;
   resultEl.style.display='block';
