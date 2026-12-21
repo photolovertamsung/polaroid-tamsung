@@ -237,7 +237,7 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
         <input type="radio" name="cd-type" value="slow" onchange="calcDelivery()" style="accent-color:#333;width:14px;height:14px;margin-top:2px;">
         <div>
           <div style="font-size:12px;font-weight:600;color:#333;">🃏 โฟโต้การ์ด / เมมโม / ไดคัต / สติ๊กเกอร์</div>
-          <div style="font-size:11px;color:#aaa;margin-top:1px;">Photocard / Memo Pad / Die-cut / Sticker Set / พวงกุญแจ / กิ๊ฟอะเวย์</div>
+          <div style="font-size:11px;color:#aaa;margin-top:1px;">Photocard / Memo Pad / Die-cut / Sticker Set / พวงกุญแจ / กิ๊ฟอะเวย์ / Photobook</div>
         </div>
       </label>
     </div>
@@ -390,6 +390,37 @@ select{flex:1;min-width:100px;font-size:12px;padding:6px 8px;border-radius:8px;b
     <div class="section" style="margin-bottom:0;">
       <div id="custom-rows"></div>
       <button class="add-btn" onclick="addCustom()">+ เพิ่มขนาดแบบกำหนดเอง</button>
+    </div>
+  </div>
+
+  <!-- ── PHOTOBOOK accordion ── -->
+  <div class="print-acc-hd" onclick="togglePrintAcc('photobook')" id="acc-hd-photobook">
+    <div><div class="print-acc-title">📒 PHOTOBOOK - สมุดรูปภาพ</div><div class="print-acc-sub">3.5 x 5 นิ้ว • 10 หน้า รวมปก • สันเกลียวใส • พิมพ์ด้านเดียว • เล่มละ 59 ฿</div></div>
+    <span class="print-acc-arrow">▼</span>
+  </div>
+  <div class="print-acc-body" id="acc-body-photobook">
+    <div class="section" style="margin-bottom:0;">
+      <!-- รูปตัวอย่าง: ใส่ลิงก์รูปใน GALLERY_IMAGES['photobook'] ด้านล่างได้เลย -->
+      <div class="gallery-body open" id="gallery-body-photobook">
+        <div class="gallery-slider" style="position:relative;">
+          <div class="gallery-track" id="gallery-track-photobook"></div>
+          <button class="gallery-nav prev" onclick="galleryPrev('photobook')">‹</button>
+          <button class="gallery-nav next" onclick="galleryNext('photobook')">›</button>
+        </div>
+        <div class="gallery-dots" id="gallery-dots-photobook"></div>
+      </div>
+      <div id="photobook-placeholder" style="background:#f8f8f8;border:1.5px dashed #ddd;border-radius:10px;padding:28px 12px;text-align:center;font-size:12px;color:#aaa;margin-bottom:10px;">📷 รูปตัวอย่างสินค้า เร็วๆ นี้ค่ะ</div>
+      <div class="info-box" style="margin-top:8px;">
+        <b>รายละเอียดสินค้า</b><br>
+        • photobook (สมุดรูปภาพ)<br>
+        • ขนาด 3.5 x 5 นิ้ว<br>
+        • จำนวน 10 หน้า รวมหน้าปก<br>
+        • สันเกลียวสีใส<br>
+        • เล่มละ 59 บาท<br>
+        • <b style="color:#e65100;">พิมพ์ได้ด้านเดียวเท่านั้น</b>
+      </div>
+      <div id="photobook-rows"></div>
+      <button class="add-btn" onclick="addPhotobook()">+ เพิ่มรายการ</button>
     </div>
   </div>
 </div>
@@ -1194,6 +1225,10 @@ var customItems=[{w:0,h:0,coat:'ไม่เคลือบ',qty:0,unit:null}];
 var pcItems=[{typeIdx:0,coat:'เคลือบใสเงา',corner:null,qty:0}];
 var memoItems=[{optIdx:0,qty:0}];
 var kpItems=[{coat:'ไม่เคลือบ',qty:0}];
+// PHOTOBOOK - สมุดรูปภาพ 3.5x5 นิ้ว 10 หน้า (รวมปก) สันเกลียวใส
+var PHOTOBOOK_PRICE=59;
+var PHOTOBOOK_LABEL='PHOTOBOOK สมุดรูปภาพ 3.5x5 นิ้ว (10 หน้า รวมปก, สันเกลียวใส, พิมพ์ด้านเดียว)';
+var photobookItems=[{qty:0}];
 var MINI_PRICE=10;
 var MINI_MIN_CUSTOM=20;
 var miniItems=[{stkType:'ลายร้าน',qty:0}];
@@ -1497,6 +1532,7 @@ var GSEARCH_PRODUCTS=[
   {name:'รูปอัด A4',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['a4']},
   {name:'รูปอัด A3',tab:'print',accFn:'togglePrintAcc',accKey:'std',aliases:['a3']},
   {name:'Custom ขนาด',tab:'print',accFn:'togglePrintAcc',accKey:'custom',aliases:['คัสตอม','กำหนดขนาดเอง','custom']},
+  {name:'PHOTOBOOK - สมุดรูปภาพ',tab:'print',accFn:'togglePrintAcc',accKey:'photobook',aliases:['photobook','photo book','โฟโต้บุ๊ค','โฟโต้บุ๊ก','สมุดรูป','สมุดภาพ','อัลบั้ม','album','สันเกลียว']},
   {name:'Photocard',tab:'extra',accFn:'toggleExtraAcc',accKey:'pc',aliases:['การ์ด','โฟโต้การ์ด','photo card']},
   {name:'Memo Pad',tab:'extra',accFn:'toggleExtraAcc',accKey:'memo',aliases:['เมโม','เมโม่','เมมโม่','memo']},
   {name:'พวงกุญแจรูป 2×2 นิ้ว',tab:'extra',accFn:'toggleExtraAcc',accKey:'kp',aliases:['พวงกุญแจ','keychain']},
@@ -1596,7 +1632,7 @@ function switchTab(tab){
     b.classList.toggle('active',['print','extra','diecut','sset','gift','info','checkdel'][i]===tab);
   });
   var tabDesc={
-    'print':'รูปติดบัตร • รูปอัดมาตรฐาน • Custom ขนาด',
+    'print':'รูปติดบัตร • รูปอัดมาตรฐาน • Custom ขนาด • Photobook',
     'extra':'Photocard • Memo Pad • พวงกุญแจ • กิ๊ฟอะเวย์',
     'diecut':'สติ๊กเกอร์ตัดตามรูปทรง • 50% (Sticker Sheet) • 100% (ตัดชิ้นๆ)',
     'sset':'จัดเซ็ตงานสติ๊กเกอร์',
@@ -1679,6 +1715,25 @@ function setMiniType(i,v){miniItems[i].stkType=v;if(v==='ออกแบบเ�
 function setMiniQty(i,v){v=Math.round(+v)||0;var it=miniItems[i];it.qty=v>0?(it.stkType==='ออกแบบเอง'?Math.max(MINI_MIN_CUSTOM,v):v):0;renderMini();}
 function addMiniItem(){miniItems.push({stkType:'ลายร้าน',qty:0});renderMini();}
 function rmMini(i){miniItems.splice(i,1);renderMini();}
+
+function setPhotobookQty(i,v){v=Math.round(+v)||0;photobookItems[i].qty=v>0?v:0;renderPhotobook();}
+function addPhotobook(){photobookItems.push({qty:0});renderPhotobook();}
+function rmPhotobook(i){photobookItems.splice(i,1);renderPhotobook();}
+function renderPhotobook(){
+  var c=document.getElementById('photobook-rows');if(!c)return;c.innerHTML='';
+  for(var i=0;i<photobookItems.length;i++){
+    var s=photobookItems[i],price=PHOTOBOOK_PRICE*s.qty;
+    var row=document.createElement('div');row.className='item-row';
+    row.innerHTML='<span class="i-num">'+(i+1)+'</span><div class="i-inner">'
+      +'<div style="display:flex;justify-content:space-between;"><div class="i-name">PHOTOBOOK</div>'+(photobookItems.length>1?'<button class="rm-btn" onclick="rmPhotobook('+i+')">ลบ</button>':'')+'</div>'
+      +'<div class="i-sub">3.5x5 นิ้ว • 10 หน้า รวมหน้าปก • สันเกลียวสีใส • '+PHOTOBOOK_PRICE+' ฿/เล่ม</div>'
+      +'<span class="warn">⚠️ พิมพ์ได้ด้านเดียวเท่านั้น</span>'
+      +'<div class="qty-row"><span class="qty-lbl">จำนวน</span><input class="qty-inp" type="number" min="0" max="999" value="'+s.qty+'" onchange="setPhotobookQty('+i+',this.value)"><span class="qty-lbl">เล่ม</span></div>'
+      +'</div><span class="p-badge'+(price>0?' on':'')+'">'+(price>0?price.toFixed(2)+' ฿':'-')+'</span>';
+    c.appendChild(row);
+  }
+  recalc();
+}
 
 function renderMini(){
   var c=document.getElementById('mini-rows');if(!c)return;c.innerHTML='';
@@ -2625,6 +2680,7 @@ function recalc(){
   for(var i=0;i<memoItems.length;i++){if(memoItems[i].qty>0){sub+=MEMO_OPTS[memoItems[i].optIdx].price*memoItems[i].qty;hasSlow=true;}}
   for(var i=0;i<kpItems.length;i++){var s=kpItems[i];if(s.qty>0){sub+=(KP_BASE+(kpItems[i].coat!=='ไม่เคลือบ'?KP_COAT:0))*kpItems[i].qty;hasPrint=true;}}
   for(var i=0;i<miniItems.length;i++){if(miniItems[i].qty>0){sub+=MINI_PRICE*miniItems[i].qty;hasPrint=true;}}
+  for(var i=0;i<photobookItems.length;i++){if(photobookItems[i].qty>0){sub+=PHOTOBOOK_PRICE*photobookItems[i].qty;hasSlow=true;}}
   for(var i=0;i<kdItems.length;i++){if(kdItems[i].qty>0){sub+=(KD_PRICE+(kdItems[i].backing?3:0)+(SPECIAL.indexOf(kdItems[i].coat)>=0?KD_COAT:0))*kdItems[i].qty;hasSlow=true;}}
   for(var i=0;i<dc50Items.length;i++){if(dc50Items[i].sheets>0&&dc50Items[i].sizeIdx!=null){var sz=DC50[dc50Items[i].sizeIdx];sub+=(SPECIAL.indexOf(dc50Items[i].coat)>=0?sz.special:sz.clear)*dc50Items[i].sheets;hasSlow=true;}}
   for(var i=0;i<dc100Items.length;i++){var _dcSh=dc100Sheets(dc100Items[i]);if(_dcSh>0){sub+=(SPECIAL.indexOf(dc100Items[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR)*_dcSh;hasSlow=true;}}
@@ -2717,6 +2773,8 @@ function renderSummary(){
   for(var i=0;i<kpItems.length;i++){if(kpItems[i].qty>0){var u=KP_BASE+(kpItems[i].coat!=='ไม่เคลือบ'?KP_COAT:0);var p=u*kpItems[i].qty;items.push({name:'พวงกุญแจรูป 2×2 นิ้ว',detail:kpItems[i].coat+' × '+kpItems[i].qty+' ชิ้น',price:p});sub+=p;}}
   // MINI
   for(var i=0;i<miniItems.length;i++){if(miniItems[i].qty>0){var p=MINI_PRICE*miniItems[i].qty;items.push({name:'SET MINI',detail:miniStkLabel(miniItems[i].stkType)+' × '+miniItems[i].qty+' เซ็ต',price:p});sub+=p;}}
+  // PHOTOBOOK
+  for(var i=0;i<photobookItems.length;i++){if(photobookItems[i].qty>0){var p=PHOTOBOOK_PRICE*photobookItems[i].qty;items.push({name:'PHOTOBOOK สมุดรูปภาพ 3.5x5 นิ้ว',detail:'10 หน้า รวมปก • สันเกลียวใส • พิมพ์ด้านเดียว × '+photobookItems[i].qty+' เล่ม',price:p});sub+=p;}}
   // KD
   for(var i=0;i<kdItems.length;i++){if(kdItems[i].qty>0){var kdUnit=KD_PRICE+(kdItems[i].backing?3:0)+(SPECIAL.indexOf(kdItems[i].coat)>=0?KD_COAT:0);var p=kdUnit*kdItems[i].qty;var kdDetail=kdItems[i].coat+(kdItems[i].backing?' + กระดาษรองหลัง':'')+' × '+kdItems[i].qty+' ชิ้น';items.push({name:'พวงกุญแจ Die-cut',detail:kdDetail,price:p});sub+=p;}}
   // DC50
@@ -2826,7 +2884,7 @@ function copyOrder(){
   var consentEl=document.querySelector('input[name="review-consent"]:checked');
   if(!consentEl){document.getElementById('consent-warn').style.display='block';return;}
   var lines=['📸 Polaroid_tamsung — สรุปออเดอร์','━━━━━━━━━━'],sub=0,hasPrint=false,hasSlow=false,hasPC=false,giftHasPC=false;
-  var idL=[],stdL=[],custL=[],pcL=[],memoL=[],kpL=[],kdL=[],dc50L=[],dc100L=[],prodstkL=[],ssetL=[],pkgL=[],giftL=[],miniL=[];
+  var idL=[],stdL=[],custL=[],pcL=[],memoL=[],kpL=[],kdL=[],dc50L=[],dc100L=[],prodstkL=[],ssetL=[],pkgL=[],giftL=[],miniL=[],photobookL=[];
   for(var i=0;i<idItems.length;i++){var s=idItems[i];var item=s.itemIdx!=null?ID_ITEMS[s.itemIdx]:null;if(!item||s.qty<=0)continue;var p=item.base*s.qty;idL.push('• '+item.label+' | ไม่เคลือบ | '+s.frame+' x'+s.qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
   for(var i=0;i<selectedStdIdx.length;i++){var s=selectedStdIdx[i];var item=STD_ITEMS[s.itemIdx];if(s.qty<=0)continue;var p=calcStdPrice(item,s.coat,s.side,s.qty);var opt=s.coat;if(item.hasFrame)opt+=' | '+s.frame;if(item.hasCorner)opt+=' | '+(s.corner==='ตัด'?'ตัดมุม':'ไม่ตัดมุม');if(item.twoSide)opt+=' | '+s.side;stdL.push('• '+item.label+' | '+opt+' x'+s.qty+' = '+p.toFixed(2)+'฿');sub+=p;if(s.side==='แบบสองด้าน'&&item.twoSide)hasSlow=true;else hasPrint=true;}
   for(var i=0;i<customItems.length;i++){var item=customItems[i];if(item.qty<=0||item.w<=0||item.h<=0)continue;var stdM=findStdMatch(item.w,item.h);var bp=stdM?stdM.base:calcCustom(item.w,item.h);var ca=item.coat!=='ไม่เคลือบ'?(stdM?stdM.coat:Math.max(2,+(bp*0.5).toFixed(2))):0;var p=(bp+ca)*item.qty;custL.push('• Custom '+item.w+'x'+item.h+'cm | '+item.coat+' x'+item.qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
@@ -2834,6 +2892,7 @@ function copyOrder(){
   for(var i=0;i<memoItems.length;i++){if(memoItems[i].qty<=0)continue;var opt=MEMO_OPTS[memoItems[i].optIdx];var p=opt.price*memoItems[i].qty;memoL.push('• Memo Pad '+opt.sheets+'แผ่น/ก้อน x'+memoItems[i].qty+'ก้อน = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<kpItems.length;i++){if(kpItems[i].qty<=0)continue;var u=KP_BASE+(kpItems[i].coat!=='ไม่เคลือบ'?KP_COAT:0);var p=u*kpItems[i].qty;kpL.push('• พวงกุญแจรูป | '+kpItems[i].coat+' x'+kpItems[i].qty+' = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
   for(var i=0;i<miniItems.length;i++){if(miniItems[i].qty<=0)continue;var p=MINI_PRICE*miniItems[i].qty;miniL.push('• SET MINI | '+miniStkLabel(miniItems[i].stkType)+' x'+miniItems[i].qty+' เซ็ต = '+p.toFixed(2)+'฿');sub+=p;hasPrint=true;}
+  for(var i=0;i<photobookItems.length;i++){if(photobookItems[i].qty<=0)continue;var p=PHOTOBOOK_PRICE*photobookItems[i].qty;photobookL.push('• '+PHOTOBOOK_LABEL+' x'+photobookItems[i].qty+' เล่ม = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<kdItems.length;i++){if(kdItems[i].qty<=0)continue;var kdU=KD_PRICE+(kdItems[i].backing?3:0)+(SPECIAL.indexOf(kdItems[i].coat)>=0?KD_COAT:0);var p=kdU*kdItems[i].qty;var kdBackStr=kdItems[i].backing?' + กระดาษรองหลัง':'';kdL.push('• พวงกุญแจ Die-cut | '+kdItems[i].coat+kdBackStr+' x'+kdItems[i].qty+' = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<dc50Items.length;i++){if(dc50Items[i].sheets<=0||dc50Items[i].sizeIdx==null)continue;var sz=DC50[dc50Items[i].sizeIdx];var u=SPECIAL.indexOf(dc50Items[i].coat)>=0?sz.special:sz.clear;var p=u*dc50Items[i].sheets;var dc50Unit2=sz.pack?'ชุด':'แผ่น';var dc50PackInfo=sz.pack?' ('+(sz.pack*dc50Items[i].sheets)+'ชิ้น)':'';dc50L.push('• Die-cut 50% '+sz.size+' | '+dc50Items[i].coat+' x'+dc50Items[i].sheets+dc50Unit2+dc50PackInfo+' = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
   for(var i=0;i<dc100Items.length;i++){var _dcSh3=dc100Sheets(dc100Items[i]);if(_dcSh3<=0)continue;var u=SPECIAL.indexOf(dc100Items[i].coat)>=0?DC100_SPECIAL:DC100_CLEAR;var p=u*_dcSh3;var szLbl=dc100Items[i].sizeIdx!=null?' ขนาด '+(DC100_SIZES[dc100Items[i].sizeIdx]==='อื่นๆ'?(dc100Items[i].customCm+' cm'):DC100_SIZES[dc100Items[i].sizeIdx]):'';var _dcPerSheet3=dc100PerSheet(dc100GetCm(dc100Items[i]));var _dcActualQty3=_dcPerSheet3*_dcSh3;dc100L.push('• Die-cut 100% A4'+szLbl+' | '+dc100Items[i].coat+' x'+_dcSh3+'แผ่น ('+_dcActualQty3+'ชิ้น) = '+p.toFixed(2)+'฿');sub+=p;hasSlow=true;}
@@ -2886,6 +2945,7 @@ function copyOrder(){
     sub+=res.t*g.setQty;}
   if(idL.length||stdL.length||custL.length){lines.push('🖼 งานพิมพ์รูป');idL.concat(stdL).concat(custL).forEach(function(l){lines.push(l);});}
   if(miniL.length){lines.push('🆕 SET MINI');miniL.forEach(function(l){lines.push(l);});}
+  if(photobookL.length){lines.push('📒 PHOTOBOOK');photobookL.forEach(function(l){lines.push(l);});}
   if(pcL.length){lines.push('🃏 Photocard');pcL.forEach(function(l){lines.push(l);});}
   if(memoL.length){lines.push('📝 Memo Pad');memoL.forEach(function(l){lines.push(l);});}
   if(kpL.length||kdL.length){lines.push('🔑 พวงกุญแจ');kpL.concat(kdL).forEach(function(l){lines.push(l);});}
@@ -2936,6 +2996,7 @@ function doResetOrder(){
   kpItems=[{coat:'ไม่เคลือบ',qty:0}];
   kdItems=[{coat:'เคลือบใสเงา',qty:0}];
   miniItems=[{stkType:'ลายร้าน',qty:0}];
+  photobookItems=[{qty:0}];
   dc50Items=[{sizeIdx:null,coat:'เคลือบใสเงา',sheets:0}];
   dc100Items=[{sizeIdx:null,customCm:'',coat:'เคลือบใสเงา',qty:0}];
   stampItems=[{sizeIdx:null,coat:'เคลือบใสเงา',qty:0}];
@@ -2948,13 +3009,13 @@ function doResetOrder(){
   giftItems=[newGift()];
   shipMethod='post';
   var note=document.getElementById('order-note');if(note)note.value='';
-  renderID();renderSTD();renderCustom();renderExtra();renderMini();renderDiecut();renderSset();renderGift();
+  renderID();renderSTD();renderCustom();renderExtra();renderMini();renderPhotobook();renderDiecut();renderSset();renderGift();
   recalc();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
 // Init
-renderID();renderSTD();renderCustom();renderExtra();renderMini();renderDiecut();renderSset();renderGift();recalc();
+renderID();renderSTD();renderCustom();renderExtra();renderMini();renderPhotobook();renderDiecut();renderSset();renderGift();recalc();
 loadHolidaysFromSheet();
 loadFullDatesFromSheet();
 // ดึงข้อมูลคิว/วันหยุดใหม่เงียบๆ เบื้องหลังทุก 5 นาที กันข้อมูลค้างเก่าถ้าลูกค้าเปิดหน้าทิ้งไว้นาน
@@ -3360,6 +3421,13 @@ var GALLERY_IMAGES = {
     'https://i.ibb.co/1Y8x8R18/IMG-4232.jpg',
     'https://i.ibb.co/xtRKyG6q/IMG-7026.jpg'
   ],
+  // PHOTOBOOK — วางลิงก์รูปตัวอย่างตรงนี้ได้เลย เช่น 'https://i.ibb.co/xxxx/photobook1.jpg',
+  'photobook': [
+    'https://i.ibb.co/XfYLzz95/1.jpg',
+    'https://i.ibb.co/DgWqQ3Gv/2.png',
+    'https://i.ibb.co/LXTNwP7g/2-1.png',
+    'https://i.ibb.co/dwNrSWHX/3.png'
+  ],
   'pstkyadom': [
   ],
   'pstkbox': [
@@ -3442,6 +3510,9 @@ function shuffleGallery(id){
 // Auto-init std gallery (already open on load)
 document.addEventListener('DOMContentLoaded',function(){
   renderAllGalleries();
+  // PHOTOBOOK: ถ้ามีรูปแล้ว ซ่อนกล่อง "รูปตัวอย่างเร็วๆ นี้"
+  var pbPh=document.getElementById('photobook-placeholder');
+  if(pbPh&&GALLERY_IMAGES.photobook&&GALLERY_IMAGES.photobook.length)pbPh.style.display='none';
   // เปิด std อัตโนมัติ
   var stdBody=document.getElementById('gallery-body-std');
   if(stdBody){
